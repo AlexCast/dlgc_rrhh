@@ -35,6 +35,18 @@ if ($comunicado === false) {
     exit('No se encontró el comunicado solicitado.');
 }
 
+function quitarEmojisParaPdf(string $texto): string
+{
+    $patron = '/(?:[#*0-9]\x{FE0F}?\x{20E3}|[\p{Extended_Pictographic}\p{Regional_Indicator}\x{1F3FB}-\x{1F3FF}\x{FE0E}\x{FE0F}\x{200D}\x{20E3}\x{E0020}-\x{E007F}])/u';
+    $textoSinEmojis = preg_replace($patron, '', $texto);
+
+    if ($textoSinEmojis === null) {
+        throw new RuntimeException('No se pudieron filtrar los emojis del comunicado.');
+    }
+
+    return $textoSinEmojis;
+}
+
 $escapar = static function (?string $valor): string {
     return htmlspecialchars((string) $valor, ENT_QUOTES, 'UTF-8');
 };
@@ -42,7 +54,8 @@ $fecha = date_create((string) $comunicado['fec_insert']);
 $fechaPublicacion = $fecha !== false
     ? $fecha->format('d/m/Y H:i:s')
     : (string) $comunicado['fec_insert'];
-$contenido = HtmlSanitizer::clean((string) $comunicado['contenido']);
+$titulo = quitarEmojisParaPdf((string) $comunicado['titulo']);
+$contenido = quitarEmojisParaPdf(HtmlSanitizer::clean((string) $comunicado['contenido']));
 $sentenciaExportador = $conexion->prepare(
     'SELECT primer_nombre, primer_apellido
      FROM t_usuarios
@@ -106,7 +119,7 @@ $html = '<!DOCTYPE html>
         <tr>
             <td class="cabecera-titulo">
                 <div class="marca">COMUNICADO OFICIAL</div>
-                <h1>' . $escapar((string) $comunicado['titulo']) . '</h1>
+                <h1>' . $escapar($titulo) . '</h1>
             </td>
             <td class="cabecera-meta">
                 <strong class="comunicado-tag ' . $claseCategoria . '" style="font-family: Helvetica, Arial, sans-serif; font-weight: bold;">' . $escapar($categoria) . '</strong>
@@ -130,5 +143,20 @@ $dompdf = new Dompdf($opciones);
 $dompdf->loadHtml($html, 'UTF-8');
 $dompdf->setPaper('A4', 'portrait');
 $dompdf->render();
-$dompdf->stream('comunicado_' . $idComunicado . '.pdf', ['Attachment' => true]);
+$nombreArchivo = preg_replace('/[\x00-\x1F\x7F<>:"\/\\\\|?*]+/u', ' ', $titulo);
+if ($nombreArchivo === null) {
+    throw new RuntimeException('No se pudo preparar el nombre del archivo PDF.');
+}
+$nombreArchivo = preg_replace('/\s+/u', ' ', $nombreArchivo);
+if ($nombreArchivo === null) {
+    throw new RuntimeException('No se pudo preparar el nombre del archivo PDF.');
+}
+$nombreArchivo = mb_substr(trim($nombreArchivo, " .\t\n\r\0\x0B"), 0, 120, 'UTF-8');
+$nombreArchivo = trim($nombreArchivo, " .\t\n\r\0\x0B");
+if ($nombreArchivo === '') {
+    $nombreArchivo = 'comunicado_' . $idComunicado;
+} elseif (preg_match('/^(CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])$/i', $nombreArchivo) === 1) {
+    $nombreArchivo = 'comunicado_' . $nombreArchivo;
+}
+$dompdf->stream($nombreArchivo . '_portal_dlgc.pdf', ['Attachment' => true]);
 exit;
