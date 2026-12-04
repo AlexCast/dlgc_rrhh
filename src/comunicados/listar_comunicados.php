@@ -240,6 +240,16 @@ include_once 'encab_comunicados.php';
                             <span class="comunicado-date">
                                 <?php echo tiempoRelativo($c->fec_insert); ?>
                             </span>
+                            <?php if (has_module_permission($moduleId, 'actualizar')): ?>
+                                <a
+                                    class="btn-descargar-comunicado"
+                                    href="exportar_comunicado.php?id_comunicado=<?php echo (int) $c->id_comunicado; ?>"
+                                    aria-label="Descargar comunicado en PDF"
+                                    title="Descargar comunicado en PDF"
+                                >
+                                    <i class="fas fa-file-pdf" aria-hidden="true"></i>
+                                </a>
+                            <?php endif; ?>
                         </div>
 
                         <h3 class="comunicado-title"><?php echo mostrarValor($c->titulo); ?></h3>

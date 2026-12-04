@@ -97,6 +97,25 @@ body.dark-theme .comunicado-card {
     color: var(--text-muted);
 }
 
+.btn-descargar-comunicado {
+    width: 2rem;
+    height: 2rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--border-color);
+    border-radius: 50%;
+    color: var(--primary-color);
+    text-decoration: none;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.btn-descargar-comunicado:hover,
+.btn-descargar-comunicado:focus-visible {
+    background: var(--primary-color);
+    color: #fff;
+}
+
 .comunicado-title {
     font-size: 1.25rem;
     font-weight: 700;
