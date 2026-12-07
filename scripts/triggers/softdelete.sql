@@ -212,15 +212,6 @@ BEGIN
         SET MESSAGE_TEXT = 'Borrado físico no permitido en t_roles_operaciones; utilice el borrado lógico.';
 END//
 
--- t_usuarios_operaciones
-CREATE OR REPLACE TRIGGER tri_soft_delete_usuarios_operaciones
-BEFORE DELETE ON t_usuarios_operaciones
-FOR EACH ROW
-BEGIN
-    SIGNAL SQLSTATE '45000'
-        SET MESSAGE_TEXT = 'Borrado físico no permitido en t_usuarios_operaciones; utilice el borrado lógico.';
-END//
-
 -- t_tipos_documento_rrhh
 CREATE OR REPLACE TRIGGER tri_soft_delete_tipos_documento_rrhh
 BEFORE DELETE ON t_tipos_documento_rrhh

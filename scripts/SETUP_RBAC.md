@@ -74,8 +74,7 @@ psql -U postgres -d db_dlgc_rrhh -f "c:\Apache24\htdocs\DLGC_RRHH\scripts\functi
 psql -U postgres -d db_dlgc_rrhh -f "c:\Apache24\htdocs\DLGC_RRHH\scripts\functions\permisos_usuarios\fun_insert_permisos_usuarios.sql"
 psql -U postgres -d db_dlgc_rrhh -f "c:\Apache24\htdocs\DLGC_RRHH\scripts\functions\permisos_usuarios\fun_update_permisos_usuarios.sql"
 psql -U postgres -d db_dlgc_rrhh -f "c:\Apache24\htdocs\DLGC_RRHH\scripts\functions\permisos_usuarios\fun_listar_permisos_usuarios.sql"
-psql -U postgres -d db_dlgc_rrhh -f "c:\Apache24\htdocs\DLGC_RRHH\scripts\functions\permisos_usuarios\fun_softdelete_permisos_usuarios.sql"
-psql -U postgres -d db_dlgc_rrhh -f "c:\Apache24\htdocs\DLGC_RRHH\scripts\functions\permisos_usuarios\fun_restore_permisos_usuarios.sql"
+psql -U postgres -d db_dlgc_rrhh -f "c:\Apache24\htdocs\DLGC_RRHH\scripts\functions\permisos_usuarios\fun_delete_permisos_usuarios.sql"
 
 # Usuarios
 psql -U postgres -d db_dlgc_rrhh -f "c:\Apache24\htdocs\DLGC_RRHH\scripts\functions\usuarios\fun_insert_usuarios.sql"

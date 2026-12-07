@@ -29,9 +29,6 @@ $relaciones = $sentencia->fetchAll(PDO::FETCH_OBJ);
 function construirArbolPermisos($relaciones) {
     $arbol = [];
     foreach ($relaciones as $rel) {
-        if (!empty($rel->fec_delete)) {
-            continue;
-        }
         $idUsuario = (string) $rel->id_usuario;
         $nombreUsuario = htmlspecialchars((string) ($rel->nombre_usuario ?? $rel->username ?? $rel->id_usuario ?? ''), ENT_QUOTES, 'UTF-8');
         $idModulo = (string) $rel->id_modulo;
@@ -58,10 +55,7 @@ function construirArbolPermisos($relaciones) {
 }
 
 $arbolPermisos = construirArbolPermisos($relaciones);
-$relacionesEliminadas = array_filter($relaciones, function ($rel) {
-    return !empty($rel->fec_delete);
-});
-$totalPermisosActivos = count($relaciones) - count($relacionesEliminadas);
+$totalPermisosActivos = count($relaciones);
 ?>
 
 <link rel="stylesheet" href="/assets/css/permisos_usuarios.css">
@@ -78,60 +72,6 @@ $totalPermisosActivos = count($relaciones) - count($relacionesEliminadas);
 
             <div class="d-flex gap-3 mb-4">
                 <span class="badge bg-primary p-2">Total: <?php echo $totalPermisosActivos; ?> permisos</span>
-                <span class="badge bg-danger p-2" id="btnEliminados" data-deleted-modal-target="#modalEliminados" style="cursor:pointer;">Eliminados: <?php echo count($relacionesEliminadas); ?></span>
-            </div>
-
-            <div class="modal" id="modalEliminados" data-deleted-modal aria-labelledby="modalEliminadosLabel" aria-hidden="true">
-                <div class="modal-dialog modal-lg">
-                    <div class="modal-content">
-                        <div class="modal-header bg-danger text-white">
-                            <h5 class="modal-title" id="modalEliminadosLabel">Permisos por Usuario Eliminados</h5>
-                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
-                        </div>
-                        <div class="modal-body">
-                            <?php if (count($relacionesEliminadas) === 0): ?>
-                                <div class="alert alert-info">No hay registros eliminados.</div>
-                            <?php else: ?>
-                                <div class="table-responsive">
-                                    <table class="table table-bordered">
-                                        <thead>
-                                            <tr>
-                                                <th>Usuario</th>
-                                                <th>Operación</th>
-                                                <th>Módulo</th>
-                                                <th>Eliminado por</th>
-                                                <th>Fecha Eliminacion</th>
-                                                <th>Acciones</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            <?php foreach ($relacionesEliminadas as $rel): ?>
-                                                <tr>
-                                                    <td><?php echo htmlspecialchars((string) ($rel->nombre_usuario ?? $rel->username ?? $rel->id_usuario ?? ''), ENT_QUOTES, 'UTF-8'); ?></td>
-                                                    <td><?php echo htmlspecialchars((string) ($rel->nombre_operacion ?? ''), ENT_QUOTES, 'UTF-8'); ?></td>
-                                                    <td><?php echo htmlspecialchars((string) ($rel->nombre_modulo ?? ''), ENT_QUOTES, 'UTF-8'); ?></td>
-                                                    <td><?php echo htmlspecialchars((string) ($rel->usr_delete ?? ''), ENT_QUOTES, 'UTF-8'); ?></td>
-                                                    <td><?php echo htmlspecialchars((string) ($rel->fec_delete ?? ''), ENT_QUOTES, 'UTF-8'); ?></td>
-                                                    <td>
-                                                        <?php if (has_module_permission(21, 'actualizar')): ?>
-                                                        <?php if (has_module_permission($moduleId, 'restaurar')): ?>
-                                                        <form method="POST" action="restore_permisos_usuarios.php" style="display:inline-block;">
-                                                            <?php echo csrf_input(); ?>
-                                                            <input type="hidden" name="id_usuario" value="<?php echo htmlspecialchars((string) $rel->id_usuario, ENT_QUOTES, 'UTF-8'); ?>">
-                                                            <button type="submit" class="btn btn-sm btn-restore">Restaurar</button>
-                                                        </form>
-                                                        <?php endif; ?>
-                                                        <?php endif; ?>
-                                                    </td>
-                                                </tr>
-                                            <?php endforeach; ?>
-                                        </tbody>
-                                    </table>
-                                </div>
-                            <?php endif; ?>
-                        </div>
-                    </div>
-                </div>
             </div>
 
             <div class="permisos-acordeon">

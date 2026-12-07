@@ -23,7 +23,7 @@ if ($id_usuario === '' || $id_operacion <= 0) {
 
 require_once __DIR__ . '/../../app/conexion.php';
 
-$sentencia = $conexion->prepare('SELECT fun_softdelete_permisos_usuarios(?, ?);');
+$sentencia = $conexion->prepare('SELECT fun_delete_permisos_usuarios(?, ?);');
 $sentencia->execute([$id_usuario, $id_operacion]);
 $resultado = $sentencia->fetchColumn();
 $ok = $resultado === true || $resultado === 1 || $resultado === '1' || $resultado === 't' || $resultado === 'true';

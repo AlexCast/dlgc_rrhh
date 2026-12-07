@@ -844,8 +844,8 @@
 | BDD-RF-098 | Debe existir `fun_insert_permisos_usuarios`. | ☐ | ☐ | ☐ | functions/permisos_usuarios/ |
 | BDD-RF-099 | Debe existir `fun_listar_permisos_usuarios`. | ☐ | ☐ | ☐ | functions/permisos_usuarios/ |
 | BDD-RF-100 | Debe existir `fun_update_permisos_usuarios`. | ☐ | ☐ | ☐ | functions/permisos_usuarios/ |
-| BDD-RF-101 | Debe existir `fun_softdelete_permisos_usuarios`. | ☐ | ☐ | ☐ | functions/permisos_usuarios/ |
-| BDD-RF-102 | Debe existir `fun_restore_permisos_usuarios`. | ☐ | ☐ | ☐ | functions/permisos_usuarios/ |
+| BDD-RF-101 | Debe existir `fun_delete_permisos_usuarios` (borrado físico del permiso por usuario). | ☐ | ☐ | ☐ | functions/permisos_usuarios/ |
+| BDD-RF-102 | El borrado de permisos por usuario es físico; no existe `fun_restore_permisos_usuarios`. | ☐ | ☐ | ☐ | functions/permisos_usuarios/ |
 | BDD-RF-103 | Debe existir `fun_insert_contratos_empleados`. | ☐ | ☐ | ☐ | functions/contratos_empleados/ |
 | BDD-RF-104 | Debe existir `fun_listar_contratos_empleados`. | ☐ | ☐ | ☐ | functions/contratos_empleados/ |
 | BDD-RF-105 | Debe existir `fun_update_contratos_empleados`. | ☐ | ☐ | ☐ | functions/contratos_empleados/ |

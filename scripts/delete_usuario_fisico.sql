@@ -144,7 +144,6 @@ SELECT * FROM t_empleados WHERE id_usuario = @uid;
 -- PASO 5: DROP temporal de los triggers de soft delete implicados.
 -- ---------------------------------------------------------------------
 DROP TRIGGER IF EXISTS tri_soft_delete_usuarios;
-DROP TRIGGER IF EXISTS tri_soft_delete_usuarios_operaciones;
 DROP TRIGGER IF EXISTS tri_soft_delete_empleados;
 DROP TRIGGER IF EXISTS tri_soft_delete_contratos_empleados;
 DROP TRIGGER IF EXISTS tri_soft_delete_nomina;
@@ -188,14 +187,6 @@ FOR EACH ROW
 BEGIN
     SIGNAL SQLSTATE '45000'
         SET MESSAGE_TEXT = 'Borrado físico no permitido en t_usuarios; utilice el borrado lógico.';
-END//
-
-CREATE OR REPLACE TRIGGER tri_soft_delete_usuarios_operaciones
-BEFORE DELETE ON t_usuarios_operaciones
-FOR EACH ROW
-BEGIN
-    SIGNAL SQLSTATE '45000'
-        SET MESSAGE_TEXT = 'Borrado físico no permitido en t_usuarios_operaciones; utilice el borrado lógico.';
 END//
 
 CREATE OR REPLACE TRIGGER tri_soft_delete_empleados
