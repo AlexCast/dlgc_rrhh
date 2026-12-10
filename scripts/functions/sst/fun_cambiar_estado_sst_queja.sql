@@ -7,7 +7,7 @@ CREATE OR REPLACE FUNCTION fun_cambiar_estado_sst_queja(
     wrespuesta TEXT
 ) RETURNS VARCHAR(255)
 BEGIN
-    DECLARE v_estado_actual VARCHAR(20);
+    DECLARE v_estado_actual VARCHAR(30);
     DECLARE v_not_found BOOLEAN DEFAULT FALSE;
 
     DECLARE CONTINUE HANDLER FOR NOT FOUND SET v_not_found = TRUE;

@@ -19,7 +19,7 @@ CREATE OR REPLACE FUNCTION fun_update_sst_queja(
 ) RETURNS VARCHAR(255)
 BEGIN
     DECLARE v_tipo VARCHAR(30);
-    DECLARE v_estado VARCHAR(20);
+    DECLARE v_estado VARCHAR(30);
     DECLARE v_fec_insert DATETIME;
     DECLARE v_not_found BOOLEAN DEFAULT FALSE;
 

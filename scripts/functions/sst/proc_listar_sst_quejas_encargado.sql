@@ -1,7 +1,7 @@
 DELIMITER //
 
 CREATE OR REPLACE PROCEDURE proc_listar_sst_quejas_encargado(
-    IN westado VARCHAR(20)
+    IN westado VARCHAR(30)
 )
 BEGIN
     SELECT

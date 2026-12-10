@@ -5,7 +5,7 @@ CREATE OR REPLACE FUNCTION fun_cancelar_sst_queja_usuario(
     wid_usuario VARCHAR(20)
 ) RETURNS VARCHAR(255)
 BEGIN
-    DECLARE v_estado VARCHAR(20);
+    DECLARE v_estado VARCHAR(30);
     DECLARE v_not_found BOOLEAN DEFAULT FALSE;
 
     DECLARE CONTINUE HANDLER FOR NOT FOUND SET v_not_found = TRUE;

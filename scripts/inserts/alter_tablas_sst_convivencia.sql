@@ -76,7 +76,7 @@ UPDATE t_sst_buzon_quejas SET estado = 'CERRADA'      WHERE estado = 'RESUELTO';
 --    nuevo valor por defecto.
 -- ---------------------------------------------------------------------
 ALTER TABLE t_sst_buzon_quejas
-    MODIFY COLUMN estado VARCHAR(20) NOT NULL DEFAULT 'RECIBIDA',
+    MODIFY COLUMN estado VARCHAR(30) NOT NULL DEFAULT 'RECIBIDA',
     ADD CONSTRAINT chk_sst_buzon_quejas_estado
         CHECK (estado IN ('RECIBIDA', 'EN_REVISION', 'AMPLIACION_SOLICITADA', 'CERRADA', 'CANCELADO_USUARIO', 'CANCELADO_ENCARGADO'));
 

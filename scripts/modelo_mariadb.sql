@@ -741,7 +741,7 @@ CREATE TABLE IF NOT EXISTS t_sst_buzon_quejas (
     pruebas_descripcion     TEXT,
     sugerencia_prevencion   TEXT,
     sugerencia_correccion   TEXT,
-    estado                  VARCHAR(20) NOT NULL DEFAULT 'RECIBIDA' CHECK(estado IN ('RECIBIDA', 'EN_REVISION', 'AMPLIACION_SOLICITADA', 'CERRADA', 'CANCELADO_USUARIO', 'CANCELADO_ENCARGADO')),
+    estado                  VARCHAR(30) NOT NULL DEFAULT 'RECIBIDA' CHECK(estado IN ('RECIBIDA', 'EN_REVISION', 'AMPLIACION_SOLICITADA', 'CERRADA', 'CANCELADO_USUARIO', 'CANCELADO_ENCARGADO')),
     respuesta               TEXT,
     id_encargado            VARCHAR(20),
     fec_respuesta           DATETIME,
