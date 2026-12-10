@@ -1,5 +1,5 @@
 // =============================================
-// Bandeja de Aprobaciones (Jefe Directo + RRHH) — módulo independiente
+// Bandeja de RRHH — módulo independiente
 // =============================================
 
 document.addEventListener('DOMContentLoaded', function () {
@@ -14,44 +14,15 @@ document.addEventListener('DOMContentLoaded', function () {
 });
 
 function getBodyFlags() {
-    const body = document.body;
     return {
-        esJefe: body.dataset.esJefe === '1',
-        esRrhh: body.dataset.esRrhh === '1',
-        csrf: body.dataset.csrf || ''
+        csrf: document.body.dataset.csrf || ''
     };
 }
 
 // -------------------------------------------------
-// Pestañas (Jefe / RRHH)
+// Alternar historial de la bandeja de RRHH
 // -------------------------------------------------
 function initializeTabs() {
-    const panels = document.querySelectorAll('.sst-tab-panel');
-    const switcher = document.querySelector('.tab-switch');
-    const cargadas = new Set();
-
-    if (switcher) {
-        initializeTabSwitch(switcher, (tab) => {
-            const target = tab.dataset.tab;
-
-            panels.forEach(p => {
-                p.classList.remove('active');
-                p.setAttribute('hidden', '');
-            });
-
-            const panel = document.getElementById('tab-' + target);
-            if (panel) {
-                panel.classList.add('active');
-                panel.removeAttribute('hidden');
-            }
-
-            if (!cargadas.has(target)) {
-                cargadas.add(target);
-                cargarBandeja(target);
-            }
-        });
-    }
-
     document.querySelectorAll('.btn-toggle-historial').forEach(btn => {
         btn.addEventListener('click', () => {
             const vista = btn.dataset.vista;
@@ -276,7 +247,6 @@ function renderBandeja(contenedor, solicitudes, vista, historial) {
         }
 
         const esPorHoras = String(sol.es_por_horas) === '1' || sol.es_por_horas === true;
-        const puedeResolverJefe = !historial && vista === 'jefe' && sol.estado_jefe === 'PENDIENTE';
         const puedeResolverRrhh = !historial && vista === 'rrhh' && sol.estado_rrhh === 'PENDIENTE';
         const metodoDescuentoTexto = sol.metodo_descuento ? (ETIQUETAS_METODO_DESCUENTO[sol.metodo_descuento] || sol.metodo_descuento) : 'Pendiente por definir (RRHH)';
         const esVacaciones = sol.metodo_descuento === 'VACACIONES';
@@ -331,12 +301,15 @@ function renderBandeja(contenedor, solicitudes, vista, historial) {
             <div class="pc-aprobaciones">
                 <h4 class="pc-seccion-titulo">Flujo de aprobación</h4>
                 <ol class="pc-pasos">
-                    ${pasoAprobacionPermiso(1, 'Jefe Directo', sol.estado_jefe, sol.fec_resolucion_jefe, sol.observacion_jefe, nombreJefe ? 'A cargo de ' + nombreJefe : '')}
-                    ${pasoAprobacionPermiso(2, 'RRHH', sol.estado_rrhh, sol.fec_resolucion_rrhh, sol.observacion_rrhh, nombreAprobadorRrhh ? 'Resuelto por ' + nombreAprobadorRrhh : '')}
+                    ${pasoAprobacionPermiso(1, 'RRHH', sol.estado_rrhh, sol.fec_resolucion_rrhh, sol.observacion_rrhh, nombreAprobadorRrhh ? 'Resuelto por ' + nombreAprobadorRrhh : '')}
                 </ol>
             </div>
 
             <div class="pc-info">
+                <div class="pc-info-fila">
+                    <span class="pc-info-etiqueta">Jefe directo</span>
+                    <span class="pc-info-valor">${nombreJefe ? escapeHtmlEv(nombreJefe) : 'No asignado'}</span>
+                </div>
                 <div class="pc-info-fila">
                     <span class="pc-info-etiqueta">Reconocimiento</span>
                     <span class="pc-info-valor${sol.metodo_descuento ? '' : ' pc-info-valor--pendiente'}">${metodoDescuentoTexto}</span>
@@ -353,9 +326,9 @@ function renderBandeja(contenedor, solicitudes, vista, historial) {
                 </div>
             </div>
 
-            ${(puedeResolverJefe || puedeResolverRrhh) ? `
+            ${puedeResolverRrhh ? `
             <div class="pc-acciones">
-                ${puedeResolverRrhh ? (esVacaciones ? `
+                ${esVacaciones ? `
                 <p class="pc-nota">Vacaciones remuneradas: el sueldo se paga normal y los días se descuentan del saldo de vacaciones.</p>` : `
                 <div class="perm-field pc-reconocimiento">
                     <label>¿Cómo se reconoce este permiso?</label>
@@ -365,11 +338,11 @@ function renderBandeja(contenedor, solicitudes, vista, historial) {
                         <option value="VACACIONES">Con cargo a vacaciones (remunerado)</option>
                         <option value="NO">No remunerado (se descuenta del sueldo)</option>
                     </select>
-                </div>`) : ''}
+                </div>`}
                 <div class="pc-acciones-fila">
                     <input type="text" class="observacion-input" placeholder="Observación (opcional)" data-id="${sol.id_permiso}">
-                    <button class="btn btn-primary btn-aprobar" data-id="${sol.id_permiso}" data-nivel="${vista === 'jefe' ? 'JEFE' : 'RRHH'}">Aprobar</button>
-                    <button class="btn btn-outline btn-rechazar" data-id="${sol.id_permiso}" data-nivel="${vista === 'jefe' ? 'JEFE' : 'RRHH'}">Rechazar</button>
+                    <button class="btn btn-primary btn-aprobar" data-id="${sol.id_permiso}" data-nivel="RRHH">Aprobar</button>
+                    <button class="btn btn-outline btn-rechazar" data-id="${sol.id_permiso}" data-nivel="RRHH">Rechazar</button>
                 </div>
             </div>` : ''}
         `;

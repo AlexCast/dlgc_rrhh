@@ -406,7 +406,7 @@ CREATE TABLE IF NOT EXISTS t_tipos_permisos (
 CREATE TABLE IF NOT EXISTS t_solicitudes_permisos (
     id_permiso              INT AUTO_INCREMENT,
     id_empleado             VARCHAR(20) NOT NULL,
-    id_jefe_responsable     VARCHAR(20) NOT NULL,
+    id_jefe_responsable     VARCHAR(20),
     es_por_horas            BOOLEAN NOT NULL DEFAULT FALSE, 
     fecha_inicio            DATE NOT NULL,
     fecha_fin               DATE NOT NULL CHECK (fecha_fin >= fecha_inicio),
@@ -446,11 +446,11 @@ CREATE TABLE IF NOT EXISTS t_solicitudes_permisos_motivos (
     FOREIGN KEY (id_tipo_permiso) REFERENCES t_tipos_permisos(id_tipo_permiso)
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
--- Doble aprobación por solicitud
+-- Aprobación por solicitud (nivel único: RRHH)
 CREATE TABLE IF NOT EXISTS t_permisos_aprobaciones (
     id_aprobacion           INT AUTO_INCREMENT,
     id_permiso              INT NOT NULL,
-    nivel_aprobacion        VARCHAR(10) NOT NULL CHECK (nivel_aprobacion IN ('JEFE', 'RRHH')),
+    nivel_aprobacion        VARCHAR(10) NOT NULL CHECK (nivel_aprobacion IN ('RRHH')),
     id_aprobador            VARCHAR(20),
     estado                  VARCHAR(20) NOT NULL DEFAULT 'PENDIENTE' CHECK (estado IN ('PENDIENTE', 'APROBADO', 'RECHAZADO')),
     observacion             VARCHAR(255),

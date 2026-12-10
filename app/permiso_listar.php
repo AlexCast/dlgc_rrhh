@@ -2,11 +2,10 @@
 declare(strict_types=1);
 
 /**
- * Endpoint de listado de solicitudes de permiso, según la bandeja solicitada (?vista=mias|jefe|rrhh).
+ * Endpoint de listado de solicitudes de permiso, según la bandeja solicitada (?vista=mias|rrhh).
  * - mias: solo las solicitudes del usuario en sesión.
- * - jefe: solo las solicitudes donde el usuario en sesión es el jefe responsable (subordinados propios).
  * - rrhh: TODAS las solicitudes del sistema (requiere permiso VER del módulo 27).
- * Para jefe/rrhh, por defecto solo se listan las solicitudes PENDIENTES de ese nivel (la bandeja
+ * Para rrhh, por defecto solo se listan las solicitudes PENDIENTES de ese nivel (la bandeja
  * se vacía al resolver); con ?historial=1 se lista el historial completo ya resuelto por ese nivel.
  */
 
@@ -44,17 +43,6 @@ switch ($vista) {
         $parametros[] = $idUsuario;
         break;
 
-    case 'jefe':
-        if (!has_module_permission(3, 'actualizar')) {
-            responderJson(false, 'No tienes permiso para revisar solicitudes de subordinados.', 403);
-        }
-        $filtroSql = 'sp.id_jefe_responsable = ? AND aj.estado ' . ($historial ? "<> 'PENDIENTE'" : "= 'PENDIENTE'");
-        $parametros[] = $idUsuario;
-        if ($historial) {
-            $ordenSql = 'aj.fec_resolucion DESC';
-        }
-        break;
-
     case 'rrhh':
         if (!has_module_access(27)) {
             responderJson(false, 'No tienes permiso para ver la bandeja de RRHH.', 403);
@@ -78,7 +66,6 @@ try {
             sp.metodo_descuento, sp.fec_insert,
             ue.primer_nombre AS empleado_nombre, ue.primer_apellido AS empleado_apellido,
             uj.primer_nombre AS jefe_nombre, uj.primer_apellido AS jefe_apellido,
-            aj.estado AS estado_jefe, aj.observacion AS observacion_jefe, aj.fec_resolucion AS fec_resolucion_jefe,
             ar.estado AS estado_rrhh, ar.observacion AS observacion_rrhh, ar.fec_resolucion AS fec_resolucion_rrhh,
             uar.primer_nombre AS aprobador_rrhh_nombre, uar.primer_apellido AS aprobador_rrhh_apellido,
             (SELECT COUNT(*) FROM t_permisos_evidencias e WHERE e.id_permiso = sp.id_permiso AND e.fec_delete IS NULL) AS total_evidencias,
@@ -92,7 +79,6 @@ try {
          FROM t_solicitudes_permisos sp
          INNER JOIN t_usuarios ue ON ue.id_usuario = sp.id_empleado
          LEFT JOIN t_usuarios uj ON uj.id_usuario = sp.id_jefe_responsable
-         LEFT JOIN t_permisos_aprobaciones aj ON aj.id_permiso = sp.id_permiso AND aj.nivel_aprobacion = 'JEFE' AND aj.fec_delete IS NULL
          LEFT JOIN t_permisos_aprobaciones ar ON ar.id_permiso = sp.id_permiso AND ar.nivel_aprobacion = 'RRHH' AND ar.fec_delete IS NULL
          LEFT JOIN t_usuarios uar ON uar.id_usuario = ar.id_aprobador
          WHERE sp.fec_delete IS NULL

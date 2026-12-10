@@ -1,6 +1,6 @@
 // =============================================
 // Script para Solicitud de Permiso y Vacaciones
-// (Nueva solicitud + Mis solicitudes; la Bandeja de Jefe/RRHH vive en su propio
+// (Nueva solicitud + Mis solicitudes; la Bandeja de RRHH vive en su propio
 // módulo, ver assets/js/bandeja_permisos.js)
 // =============================================
 
@@ -728,7 +728,7 @@ function cargarBandeja(vista, historial) {
                 contenedor.innerHTML = '<div class="sst-empty">' + (data.message || 'No se pudo cargar la información.') + '</div>';
                 return;
             }
-            renderBandeja(contenedor, data.solicitudes, vista, historial);
+            renderBandeja(contenedor, data.solicitudes, historial);
         })
         .catch(() => {
             contenedor.innerHTML = '<div class="sst-empty">Error de conexión al cargar las solicitudes.</div>';
@@ -747,7 +747,7 @@ function formatearTamanoEvidencia(bytes) {
     return Math.max(1, Math.round(b / 1024)) + ' KB';
 }
 
-function renderBandeja(contenedor, solicitudes, vista, historial) {
+function renderBandeja(contenedor, solicitudes, historial) {
     if (!solicitudes || solicitudes.length === 0) {
         contenedor.innerHTML = '<div class="sst-empty">' + (historial ? 'Sin solicitudes resueltas todavía.' : 'No hay solicitudes pendientes.') + '</div>';
         return;
@@ -763,11 +763,10 @@ function renderBandeja(contenedor, solicitudes, vista, historial) {
             ? `${sol.fecha_inicio} (${sol.hora_inicio || ''} - ${sol.hora_fin || ''})`
             : `${sol.fecha_inicio} a ${sol.fecha_fin}`;
 
-        const puedeResolverJefe = !historial && vista === 'jefe' && sol.estado_jefe === 'PENDIENTE';
-        const puedeResolverRrhh = !historial && vista === 'rrhh' && sol.estado_rrhh === 'PENDIENTE';
         const metodoDescuentoTexto = sol.metodo_descuento ? (ETIQUETAS_METODO_DESCUENTO[sol.metodo_descuento] || sol.metodo_descuento) : 'Pendiente por definir (RRHH)';
         const esVacaciones = sol.metodo_descuento === 'VACACIONES';
         const tituloTramite = esVacaciones ? 'Vacaciones' : (sol.motivos || 'Sin motivo registrado');
+        const nombreJefe = [sol.jefe_nombre, sol.jefe_apellido].filter(Boolean).join(' ').trim();
 
         card.innerHTML = `
             <div class="sst-queja-header">
@@ -782,86 +781,14 @@ function renderBandeja(contenedor, solicitudes, vista, historial) {
                 <div class="sst-evidencias">
                     ${sol.evidencias.map(ev => `<a href="${ev.url}" target="_blank" rel="noopener" class="evidencia-link">📎 ${escapeHtmlEv(ev.nombre_original)} (${formatearTamanoEvidencia(ev.tamano_bytes)})</a>`).join('')}
                 </div>` : ''}
-                <span>Nivel Jefe: ${ETIQUETAS_ESTADO[sol.estado_jefe] || sol.estado_jefe || '—'}</span>
+                <span>Jefe directo: ${nombreJefe || 'No asignado'}</span>
                 <span>Nivel RRHH: ${ETIQUETAS_ESTADO[sol.estado_rrhh] || sol.estado_rrhh || '—'}</span>
                 <span>${esVacaciones ? 'Reconocimiento: Vacaciones (remuneradas)' : 'Reconocimiento: ' + metodoDescuentoTexto}</span>
             </div>
-            ${puedeResolverRrhh ? (esVacaciones ? `
-            <div class="perm-field">
-                <label>Reconocimiento</label>
-                <p class="perm-field-hint">Vacaciones remuneradas: el sueldo se paga normal y se descuentan los días del saldo de vacaciones.</p>
-            </div>` : `
-            <div class="perm-field">
-                <label>¿Cómo se reconoce este permiso?</label>
-                <select class="metodo-descuento-select" data-id="${sol.id_permiso}">
-                    <option value="">-- Selecciona una opción --</option>
-                    <option value="DINERO">Remunerado (se paga normal)</option>
-                    <option value="VACACIONES">Con cargo a vacaciones (remunerado)</option>
-                    <option value="NO">No remunerado (se descuenta del sueldo)</option>
-                </select>
-            </div>`) : ''}
-            ${(puedeResolverJefe || puedeResolverRrhh) ? `
-            <div class="perm-actions">
-                <input type="text" class="observacion-input" placeholder="Observación (opcional)" data-id="${sol.id_permiso}">
-                <button class="btn btn-primary btn-aprobar" data-id="${sol.id_permiso}" data-nivel="${vista === 'jefe' ? 'JEFE' : 'RRHH'}">Aprobar</button>
-                <button class="btn btn-outline btn-rechazar" data-id="${sol.id_permiso}" data-nivel="${vista === 'jefe' ? 'JEFE' : 'RRHH'}">Rechazar</button>
-            </div>` : ''}
         `;
 
         contenedor.appendChild(card);
     });
-
-    contenedor.querySelectorAll('.btn-aprobar, .btn-rechazar').forEach(btn => {
-        btn.addEventListener('click', () => resolverSolicitud(btn, contenedor, vista));
-    });
-}
-
-function resolverSolicitud(btn, contenedor, vista) {
-    const idPermiso = btn.dataset.id;
-    const nivel = btn.dataset.nivel;
-    const accion = btn.classList.contains('btn-aprobar') ? 'APROBADO' : 'RECHAZADO';
-    const observacionInput = contenedor.querySelector(`.observacion-input[data-id="${idPermiso}"]`);
-    const observacion = observacionInput ? observacionInput.value : '';
-    const csrf = getBodyFlags().csrf;
-
-    let metodoDescuento = '';
-    if (nivel === 'RRHH' && accion === 'APROBADO') {
-        const metodoSelect = contenedor.querySelector(`.metodo-descuento-select[data-id="${idPermiso}"]`);
-        metodoDescuento = metodoSelect ? metodoSelect.value : '';
-        if (!metodoDescuento) {
-            alert('Selecciona cómo se reconoce el permiso antes de aprobar.');
-            return;
-        }
-    }
-
-    btn.disabled = true;
-
-    const formData = new FormData();
-    formData.append('id_permiso', idPermiso);
-    formData.append('nivel', nivel);
-    formData.append('accion', accion);
-    formData.append('observacion', observacion);
-    formData.append('metodo_descuento', metodoDescuento);
-    formData.append('csrf_token', csrf);
-
-    fetch('/app/permiso_resolver.php', {
-        method: 'POST',
-        body: formData,
-        credentials: 'same-origin'
-    })
-        .then(response => response.json())
-        .then(data => {
-            if (!data.success) {
-                alert(data.message || 'No se pudo procesar la acción.');
-                btn.disabled = false;
-                return;
-            }
-            cargarBandeja(vista, false); // vaciar la bandeja de pendientes tras resolver
-        })
-        .catch(() => {
-            alert('Error de conexión al procesar la acción.');
-            btn.disabled = false;
-        });
 }
 
 // -------------------------------------------------

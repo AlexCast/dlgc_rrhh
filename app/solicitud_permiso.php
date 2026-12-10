@@ -4,9 +4,9 @@ declare(strict_types=1);
 /**
  * Endpoint para crear una solicitud de permiso/vacaciones.
  * Recibe POST (multipart, para permitir adjuntos) desde templates/solicitud_permiso.php,
- * valida permiso 'crear' en el módulo 3, detecta el jefe directo del empleado, crea la
- * solicitud + motivos + las 2 filas de aprobación (JEFE/RRHH) de forma atómica, sube las
- * evidencias al proveedor externo y notifica por correo al jefe y a RRHH.
+ * valida permiso 'crear' en el módulo 3, guarda el jefe directo como dato informativo,
+ * crea la solicitud + motivos + la única fila de aprobación (RRHH) de forma atómica, sube
+ * las evidencias al proveedor externo y notifica por correo a RRHH.
  */
 
 require_once __DIR__ . '/session_bootstrap.php';
@@ -118,25 +118,24 @@ $esPorHoras = ($tipoSolicitud === 'horas');
 $metodoDescuento = $esVacaciones ? 'VACACIONES' : null;
 
 try {
-    // --- Jefe directo (foto al momento de radicar) ---
-    $sentenciaJefe = $conexion->prepare(
-        'SELECT e.id_jefe, u.correo AS correo_jefe, u.primer_nombre AS nombre_jefe,
-                ue.correo AS correo_empleado, ue.primer_nombre AS nombre_empleado, ue.primer_apellido AS apellido_empleado
+    // --- Datos del empleado; el jefe directo es únicamente informativo ---
+    $sentenciaEmpleado = $conexion->prepare(
+        'SELECT e.id_jefe,
+                ue.primer_nombre AS nombre_empleado, ue.primer_apellido AS apellido_empleado
          FROM t_empleados e
          INNER JOIN t_usuarios ue ON ue.id_usuario = e.id_usuario
-         LEFT JOIN t_usuarios u ON u.id_usuario = e.id_jefe
          WHERE e.id_usuario = ?'
     );
-    $sentenciaJefe->execute([$idEmpleado]);
-    $filaJefe = $sentenciaJefe->fetch(PDO::FETCH_ASSOC);
+    $sentenciaEmpleado->execute([$idEmpleado]);
+    $filaEmpleado = $sentenciaEmpleado->fetch(PDO::FETCH_ASSOC);
 
-    if ($filaJefe === false) {
+    if ($filaEmpleado === false) {
         responderJson(false, 'No se encontró el registro de empleado en el sistema.', 404);
     }
 
-    $idJefeResponsable = $filaJefe['id_jefe'] ?? null;
-    if (!is_string($idJefeResponsable) || trim($idJefeResponsable) === '') {
-        responderJson(false, 'No tienes un jefe directo asignado. Contacta a RRHH antes de continuar.', 400);
+    $idJefeResponsable = $filaEmpleado['id_jefe'] ?? null;
+    if (is_string($idJefeResponsable) && trim($idJefeResponsable) === '') {
+        $idJefeResponsable = null;
     }
 
     // --- Reglas específicas de vacaciones: elegibilidad (≥ 1 año) y saldo suficiente ---
@@ -239,7 +238,7 @@ try {
     }
     registrarDuracionSolicitud('evidencias', $inicioEvidencias);
 
-    // --- Creación atómica de la solicitud (solicitud + motivos + aprobaciones JEFE/RRHH) ---
+    // --- Creación atómica de la solicitud (solicitud + motivos + aprobación RRHH) ---
     $tiposLiteral = json_encode(array_map('intval', $idsTiposPermiso));
     $detallesLiteral = json_encode(array_pad($detallesMotivo, count($idsTiposPermiso), ''));
     $inicioBaseDatos = microtime(true);
@@ -291,7 +290,7 @@ try {
     }
 
     $inicioCorreo = microtime(true);
-    notificarSolicitudCreada($conexion, $idPermiso, $filaJefe, $esVacaciones);
+    notificarSolicitudCreada($conexion, $idPermiso, $filaEmpleado, $esVacaciones);
     registrarDuracionSolicitud('correo', $inicioCorreo);
 
     responderJson(true, 'Solicitud enviada correctamente.', 200, ['id_permiso' => $idPermiso]);
@@ -305,13 +304,13 @@ try {
 }
 
 /**
- * Notifica por correo al jefe directo y a todos los usuarios con permiso VER del módulo 27
- * (bandeja RRHH). Nunca debe tumbar la respuesta de éxito si el envío falla.
+ * Notifica por correo a todos los usuarios con permiso VER del módulo 27 (bandeja RRHH).
+ * Nunca debe tumbar la respuesta de éxito si el envío falla.
  */
-function notificarSolicitudCreada(PDO $conexion, int $idPermiso, array $filaJefe, bool $esVacaciones = false): void
+function notificarSolicitudCreada(PDO $conexion, int $idPermiso, array $filaEmpleado, bool $esVacaciones = false): void
 {
     try {
-        $nombreEmpleado = trim(($filaJefe['nombre_empleado'] ?? '') . ' ' . ($filaJefe['apellido_empleado'] ?? ''));
+        $nombreEmpleado = trim(($filaEmpleado['nombre_empleado'] ?? '') . ' ' . ($filaEmpleado['apellido_empleado'] ?? ''));
         $mailer = new Mailer();
         $tipoSolicitudTexto = $esVacaciones ? 'solicitud de vacaciones' : 'solicitud de permiso';
         $subject = "Nueva {$tipoSolicitudTexto} #{$idPermiso} para tu revisión";
@@ -368,10 +367,6 @@ function notificarSolicitudCreada(PDO $conexion, int $idPermiso, array $filaJefe
                  . "{$nombreEmpleado} ha radicado la {$tipoSolicitudTexto} #{$idPermiso}, pendiente de tu aprobación.\n\n"
                  . "Ingresa al portal DLGC RRHH para revisarla.\n\n"
                  . "Distribuciones La Gran Cacharrería";
-
-        if (!empty($filaJefe['correo_jefe'])) {
-            $mailer->send($filaJefe['correo_jefe'], (string) ($filaJefe['nombre_jefe'] ?? 'Jefe directo'), $subject, $body, $altBody);
-        }
 
         $sentenciaRrhh = $conexion->prepare(
             "SELECT DISTINCT u.id_usuario, u.correo

@@ -91,25 +91,13 @@ $grupos = [
     ],
 ];
 
-// La Bandeja de Aprobaciones no tiene un id_modulo propio: agrupa la aprobación de JEFE
-// (operación 33 del módulo 3, solo si el usuario tiene al menos un subordinado directo) y la
-// bandeja de RRHH (módulo 27). Se muestra si el usuario califica para al menos una de las dos.
-$mostrarBandejaPermisos = false;
-if (isset($conexion) && has_module_permission(3, 'actualizar')) {
-    $stmtSubNav = $conexion->prepare(
-        'SELECT COUNT(*) AS total FROM t_empleados WHERE id_jefe = ? AND fec_delete IS NULL'
-    );
-    $stmtSubNav->execute([$_SESSION['id_usuario'] ?? null]);
-    $mostrarBandejaPermisos = ((int) $stmtSubNav->fetchColumn()) > 0;
-}
+// La Bandeja de Aprobaciones corresponde a la bandeja de RRHH (módulo 27), único nivel
+// de aprobación de permisos y vacaciones. Se muestra solo a usuarios con acceso al módulo 27.
 if (has_module_access(27)) {
-    $mostrarBandejaPermisos = true;
-}
-if ($mostrarBandejaPermisos) {
     $grupos['administracion']['modulos'][] = [
         'id' => 27,
         'slug' => 'bandeja_permisos',
-        'titulo' => 'Bandeja de Aprobaciones',
+        'titulo' => 'Bandeja de RRHH',
         'url' => '/templates/bandeja_permisos.php',
         'icono' => $iconBandeja,
         'visible' => true,

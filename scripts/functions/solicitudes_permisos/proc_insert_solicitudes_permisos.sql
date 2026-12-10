@@ -37,11 +37,6 @@ proc_main: BEGIN
         LEAVE proc_main;
     END IF;
 
-    IF wid_jefe_responsable IS NULL OR wid_jefe_responsable = '' THEN
-        SELECT FALSE AS exito, 'El empleado no tiene jefe directo asignado; contacta a RRHH.' AS mensaje, NULL AS id_permiso;
-        LEAVE proc_main;
-    END IF;
-
     IF wfecha_inicio IS NULL OR wfecha_fin IS NULL THEN
         SELECT FALSE AS exito, 'Las fechas de inicio y fin son obligatorias.' AS mensaje, NULL AS id_permiso;
         LEAVE proc_main;
@@ -77,7 +72,7 @@ proc_main: BEGIN
         hora_inicio, hora_fin, estado, metodo_descuento, usr_insert, fec_insert
     )
     VALUES (
-        wid_empleado, wid_jefe_responsable, COALESCE(wes_por_horas, FALSE), wfecha_inicio, wfecha_fin,
+        wid_empleado, NULLIF(wid_jefe_responsable, ''), COALESCE(wes_por_horas, FALSE), wfecha_inicio, wfecha_fin,
         whora_inicio, whora_fin, 'PENDIENTE',
         CASE WHEN wmetodo_descuento IS NULL OR TRIM(wmetodo_descuento) = '' THEN NULL ELSE UPPER(TRIM(wmetodo_descuento)) END,
         vactor, CURRENT_TIMESTAMP
@@ -99,9 +94,9 @@ proc_main: BEGIN
         SET i = i + 1;
     END WHILE;
 
+    -- El flujo de aprobación es de un solo nivel: RRHH. El jefe directo queda como dato informativo.
     INSERT INTO t_permisos_aprobaciones (id_permiso, nivel_aprobacion, id_aprobador, estado, usr_insert, fec_insert)
     VALUES
-        (vid_permiso, 'JEFE', wid_jefe_responsable, 'PENDIENTE', vactor, CURRENT_TIMESTAMP),
         (vid_permiso, 'RRHH', NULL, 'PENDIENTE', vactor, CURRENT_TIMESTAMP);
 
     SELECT TRUE AS exito, 'Solicitud de permiso creada correctamente.' AS mensaje, vid_permiso AS id_permiso;

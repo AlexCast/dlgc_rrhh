@@ -2,8 +2,8 @@
 declare(strict_types=1);
 
 /**
- * Detalle completo de una solicitud (motivos, evidencias y estado de cada nivel de aprobación).
- * Acceso: el propio empleado, su jefe responsable, o cualquier usuario con acceso al módulo 27 (RRHH).
+ * Detalle completo de una solicitud (motivos, evidencias y estado de aprobación).
+ * Acceso: el propio empleado o cualquier usuario con acceso al módulo 27 (RRHH).
  */
 
 require_once __DIR__ . '/session_bootstrap.php';
@@ -44,10 +44,9 @@ try {
     }
 
     $esPropia = $solicitud['id_empleado'] === $idUsuario;
-    $esJefeResponsable = $solicitud['id_jefe_responsable'] === $idUsuario;
     $esRrhh = has_module_access(27);
 
-    if (!$esPropia && !$esJefeResponsable && !$esRrhh) {
+    if (!$esPropia && !$esRrhh) {
         responderJson(false, 'No tienes acceso a esta solicitud.', 403);
     }
 

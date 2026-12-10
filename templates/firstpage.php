@@ -44,23 +44,13 @@ $ultimosTramites = [];
 $verMetricaEmpleados = has_module_access(4);
 $verMetricaAfiliaciones = has_module_access(7);
 
-// La métrica de novedades usa el mismo criterio de acceso que la bandeja de aprobaciones.
-$esJefeConSubordinados = false;
-if (is_string($idUsuarioSesion) && trim($idUsuarioSesion) !== '' && has_module_permission(3, 'actualizar')) {
-    $sentenciaSubordinados = $conexion->prepare(
-        'SELECT COUNT(*) AS total
-         FROM t_empleados
-         WHERE id_jefe = ?
-           AND fec_delete IS NULL'
-    );
-    $sentenciaSubordinados->execute([$idUsuarioSesion]);
-    $esJefeConSubordinados = ((int) ($sentenciaSubordinados->fetch(PDO::FETCH_ASSOC)['total'] ?? 0)) > 0;
-}
-$verMetricaNovedades = $esJefeConSubordinados || has_module_access(27);
+// La métrica de novedades y la tarjeta de trámites de empresa corresponden a la bandeja
+// de RRHH (módulo 27), único nivel de aprobación de permisos y vacaciones.
+$verMetricaNovedades = has_module_access(27);
 $mostrarPanelGestion = $verMetricaEmpleados || $verMetricaAfiliaciones || $verMetricaNovedades;
 
-// Tarjeta de trámites de empresa: solo bandeja de jefe, RRHH (módulo 27) o afiliaciones (módulo 7).
-$verTramitesEmpresa = $esJefeConSubordinados || has_module_access(27) || $verMetricaAfiliaciones;
+// Tarjeta de trámites de empresa: RRHH (módulo 27) o afiliaciones (módulo 7).
+$verTramitesEmpresa = has_module_access(27) || $verMetricaAfiliaciones;
 
 $totalEmpleadosActivos = 0;
 $afiliacionesPendientes = 0;

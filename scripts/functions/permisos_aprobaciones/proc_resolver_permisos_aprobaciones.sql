@@ -13,11 +13,9 @@ proc_main: BEGIN
     DECLARE v_id_aprobacion INT;
     DECLARE v_estado VARCHAR(20);
     DECLARE v_id_aprobador VARCHAR(20);
-    
+
     -- Variables para estados y sesión
     DECLARE v_actor VARCHAR(255);
-    DECLARE v_estado_jefe VARCHAR(20);
-    DECLARE v_estado_rrhh VARCHAR(20);
     DECLARE v_estado_final VARCHAR(20);
 
     -- Variables para la solicitud original
@@ -45,7 +43,7 @@ proc_main: BEGIN
     SET wnivel_aprobacion = UPPER(TRIM(COALESCE(wnivel_aprobacion, '')));
     SET waccion = UPPER(TRIM(COALESCE(waccion, '')));
 
-    IF wnivel_aprobacion NOT IN ('JEFE', 'RRHH') THEN
+    IF wnivel_aprobacion <> 'RRHH' THEN
         SELECT FALSE AS exito, 'Nivel de aprobación no válido.' AS mensaje, NULL AS nuevo_estado_solicitud;
         LEAVE proc_main;
     END IF;
@@ -77,14 +75,8 @@ proc_main: BEGIN
         LEAVE proc_main;
     END IF;
 
-    -- Reemplazo seguro de IS DISTINCT FROM
-    IF wnivel_aprobacion = 'JEFE' AND NOT (v_id_aprobador <=> wid_actor) THEN
-        SELECT FALSE AS exito, 'Solo el jefe directo asignado puede resolver este nivel.' AS mensaje, NULL AS nuevo_estado_solicitud;
-        LEAVE proc_main;
-    END IF;
-
-    -- Lógica exclusiva de RRHH
-    IF wnivel_aprobacion = 'RRHH' AND waccion = 'APROBADO' THEN
+    -- Lógica exclusiva de RRHH (único nivel de aprobación)
+    IF waccion = 'APROBADO' THEN
         SET wmetodo_descuento = UPPER(TRIM(COALESCE(wmetodo_descuento, '')));
         IF wmetodo_descuento NOT IN ('DINERO', 'VACACIONES', 'NO') THEN
             SELECT FALSE AS exito, 'RRHH debe indicar si el permiso es remunerado (Dinero, Vacaciones o No).' AS mensaje, NULL AS nuevo_estado_solicitud;
@@ -137,16 +129,8 @@ proc_main: BEGIN
         fec_update = CURRENT_TIMESTAMP
     WHERE id_aprobacion = v_id_aprobacion;
 
-    -- Recalcular el estado consolidado de la solicitud (solo aprobaciones activas)
-    SELECT estado INTO v_estado_jefe FROM t_permisos_aprobaciones WHERE id_permiso = wid_permiso AND nivel_aprobacion = 'JEFE' AND fec_delete IS NULL;
-    SELECT estado INTO v_estado_rrhh FROM t_permisos_aprobaciones WHERE id_permiso = wid_permiso AND nivel_aprobacion = 'RRHH' AND fec_delete IS NULL;
-
-    SET v_estado_final = CASE
-        WHEN v_estado_jefe = 'RECHAZADO' OR v_estado_rrhh = 'RECHAZADO' THEN 'RECHAZADO'
-        WHEN v_estado_jefe = 'APROBADO' AND v_estado_rrhh = 'APROBADO' THEN 'APROBADO'
-        WHEN v_estado_jefe = 'APROBADO' OR v_estado_rrhh = 'APROBADO' THEN 'EN_REVISION'
-        ELSE 'PENDIENTE'
-    END;
+    -- El estado consolidado depende únicamente de la resolución de RRHH.
+    SET v_estado_final = waccion;
 
     UPDATE t_solicitudes_permisos
     SET estado = v_estado_final,

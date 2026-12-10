@@ -21,9 +21,8 @@
 --                 para EMPLEADO: RRHH se asigna por usuario individual, igual que el 27.
 --   Operaciones por módulo: id_modulo*10 + [1=VER, 2=CREAR, 3=ACTUALIZAR, 4=ELIMINAR, 5=RESTAURAR].
 --   Roles: 1=ADMINISTRADOR, 2=EMPLEADO.
---   Nota: la aprobación de JEFE directo NO tiene módulo RBAC propio; usa la operación 33
---   (ACTUALIZAR de módulo 3), otorgada a todo el rol EMPLEADO, y se restringe en runtime
---   comparando t_solicitudes_permisos.id_jefe_responsable con el usuario en sesión.
+--   Nota: la aprobación de permisos/vacaciones es de un solo nivel (RRHH, módulo 27).
+--   El jefe directo es un dato informativo y no participa en la aprobación.
 --
 -- Ejecutar después de crear el esquema (modelo_db.sql) y antes de usar la app.
 -- ============================================================
@@ -315,10 +314,9 @@ INSERT INTO t_roles_operaciones (id_rol, id_operacion, usr_insert, fec_insert)
 VALUES
     -- Inicio: ver
     (2, 11, 'seed', CURRENT_TIMESTAMP),
-    -- Solicitudes y Permisos: ver + crear + actualizar (aprobar/rechazar como jefe directo de subordinados)
+    -- Solicitudes y Permisos: ver + crear
     (2, 31, 'seed', CURRENT_TIMESTAMP),
     (2, 32, 'seed', CURRENT_TIMESTAMP),
-    (2, 33, 'seed', CURRENT_TIMESTAMP),
     -- Directorio de Empleados: ver
     (2, 221, 'seed', CURRENT_TIMESTAMP),
     -- Comunicados: ver

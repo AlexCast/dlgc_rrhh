@@ -6,7 +6,7 @@ declare(strict_types=1);
  * El bucket de R2 es privado: este proxy autenticado es el único punto de lectura.
  *
  * Control de acceso (idéntico a permiso_detalle.php): solo el empleado dueño de
- * la solicitud, su jefe responsable o un usuario con acceso al módulo 27 (RRHH).
+ * la solicitud o un usuario con acceso al módulo 27 (RRHH).
  * La llave de almacenamiento NUNCA proviene del usuario: se resuelve en la BD.
  *
  * Uso: /app/evidencia_archivo.php?id_evidencia=<id>
@@ -53,12 +53,11 @@ if ($evidencia === false) {
     die('Evidencia no encontrada.');
 }
 
-// Control de acceso: dueño, jefe responsable o RRHH (módulo 27).
+// Control de acceso: dueño o RRHH (módulo 27).
 $esPropia = ($evidencia['id_empleado'] ?? null) === $idUsuario;
-$esJefeResponsable = ($evidencia['id_jefe_responsable'] ?? null) === $idUsuario;
 $esRrhh = has_module_access(27);
 
-if (!$esPropia && !$esJefeResponsable && !$esRrhh) {
+if (!$esPropia && !$esRrhh) {
     http_response_code(403);
     die('No tienes permiso para ver esta evidencia.');
 }

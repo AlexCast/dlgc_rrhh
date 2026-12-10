@@ -4,29 +4,14 @@ declare(strict_types=1);
 require_once '../app/auth_guard.php';
 require_once '../app/conexion.php';
 
-$esJefe = has_module_permission(3, 'actualizar');
-$tieneSubordinados = false;
-if ($conexion && $esJefe) {
-    $sentenciaSubordinados = $conexion->prepare(
-        'SELECT COUNT(*) AS total
-         FROM t_empleados
-         WHERE id_jefe = ?
-           AND fec_delete IS NULL'
-    );
-    $sentenciaSubordinados->execute([$_SESSION['id_usuario'] ?? null]);
-    $tieneSubordinados = ((int) ($sentenciaSubordinados->fetch(PDO::FETCH_ASSOC)['total'] ?? 0)) > 0;
-}
-$mostrarJefe = $esJefe && $tieneSubordinados;
-
 $esRrhh = has_module_access(27);
 
-// Este módulo solo existe para quien es jefe de al menos un subordinado o tiene el permiso de RRHH.
-if (!$mostrarJefe && !$esRrhh) {
+// Este módulo solo existe para usuarios con acceso al módulo 27 (bandeja RRHH).
+if (!$esRrhh) {
     header('Location: /templates/access_denied.php', true, 302);
     exit;
 }
 
-$primeraVista = $mostrarJefe ? 'jefe' : 'rrhh';
 $csrfToken = htmlspecialchars(csrf_get_token(), ENT_QUOTES, 'UTF-8');
 ?>
 <!DOCTYPE html>
@@ -34,18 +19,14 @@ $csrfToken = htmlspecialchars(csrf_get_token(), ENT_QUOTES, 'UTF-8');
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Bandeja de Aprobaciones | DLGC</title>
+    <title>Bandeja de RRHH | DLGC</title>
     <link rel="stylesheet" href="/assets/css/firstpage.css?v=<?php echo filemtime(__DIR__ . '/../assets/css/firstpage.css'); ?>">
     <link rel="stylesheet" href="/assets/css/sst.css?v=<?php echo filemtime(__DIR__ . '/../assets/css/sst.css'); ?>">
     <link rel="stylesheet" href="/assets/css/solicitud_permiso.css?v=<?php echo filemtime(__DIR__ . '/../assets/css/solicitud_permiso.css'); ?>">
     <link rel="stylesheet" href="/assets/css/bandeja_permisos.css?v=<?php echo filemtime(__DIR__ . '/../assets/css/bandeja_permisos.css'); ?>">
     <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon.ico">
 </head>
-<body
-    data-es-jefe="<?php echo $mostrarJefe ? '1' : '0'; ?>"
-    data-es-rrhh="<?php echo $esRrhh ? '1' : '0'; ?>"
-    data-csrf="<?php echo $csrfToken; ?>"
->
+<body data-csrf="<?php echo $csrfToken; ?>">
 
     <div class="dashboard-container">
 
@@ -87,7 +68,7 @@ $csrfToken = htmlspecialchars(csrf_get_token(), ENT_QUOTES, 'UTF-8');
                     <button id="open-sidebar" class="icon-btn mobile-only" aria-label="Abrir menú de navegación">
                         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
                     </button>
-                    <h1>Bandeja de Aprobaciones</h1>
+                    <h1>Bandeja de RRHH</h1>
                 </div>
 
                 <div class="top-bar-right">
@@ -102,35 +83,8 @@ $csrfToken = htmlspecialchars(csrf_get_token(), ENT_QUOTES, 'UTF-8');
 
             <div class="perm-page fade-in-up">
 
-                <?php if ($mostrarJefe || $esRrhh): ?>
-                <div class="tab-switch" role="tablist" aria-label="Bandejas de aprobación">
-                    <?php if ($mostrarJefe): ?>
-                    <button type="button" class="tab-switch-btn<?php echo $primeraVista === 'jefe' ? ' active' : ''; ?>" data-tab="jefe" role="tab" aria-selected="<?php echo $primeraVista === 'jefe' ? 'true' : 'false'; ?>">Bandeja de Jefe</button>
-                    <?php endif; ?>
-                    <?php if ($esRrhh): ?>
-                    <button type="button" class="tab-switch-btn<?php echo $primeraVista === 'rrhh' ? ' active' : ''; ?>" data-tab="rrhh" role="tab" aria-selected="<?php echo $primeraVista === 'rrhh' ? 'true' : 'false'; ?>">Bandeja de RRHH</button>
-                    <?php endif; ?>
-                    <span class="tab-switch-indicator" aria-hidden="true"></span>
-                </div>
-                <?php endif; ?>
-
-                <?php if ($mostrarJefe): ?>
-                <!-- Bandeja de Jefe Directo -->
-                <section id="tab-jefe" class="sst-tab-panel<?php echo $primeraVista === 'jefe' ? ' active' : ''; ?>" <?php echo $primeraVista === 'jefe' ? '' : 'hidden'; ?>>
-                    <div class="sst-section-header">
-                        <h2>Bandeja de Jefe Directo</h2>
-                        <p class="sst-section-desc">Solicitudes de tus subordinados directos pendientes de tu aprobación.</p>
-                        <div class="form-actions">
-                            <button type="button" class="btn-accion-secundaria btn-toggle-historial" data-vista="jefe">Ver historial completo</button>
-                        </div>
-                    </div>
-                    <div id="lista-jefe" class="permiso-lista"></div>
-                </section>
-                <?php endif; ?>
-
-                <?php if ($esRrhh): ?>
                 <!-- Bandeja de RRHH -->
-                <section id="tab-rrhh" class="sst-tab-panel<?php echo $primeraVista === 'rrhh' ? ' active' : ''; ?>" <?php echo $primeraVista === 'rrhh' ? '' : 'hidden'; ?>>
+                <section id="tab-rrhh" class="sst-tab-panel active">
                     <div class="sst-section-header">
                         <h2>Bandeja de RRHH</h2>
                         <p class="sst-section-desc">Todas las solicitudes del sistema, sin excepción.</p>
@@ -197,7 +151,6 @@ $csrfToken = htmlspecialchars(csrf_get_token(), ENT_QUOTES, 'UTF-8');
                         </div>
                     </div>
                 </div>
-                <?php endif; ?>
 
             </div>
         </main>
@@ -205,7 +158,6 @@ $csrfToken = htmlspecialchars(csrf_get_token(), ENT_QUOTES, 'UTF-8');
 
     <script src="/assets/js/theme.js?v=<?php echo filemtime(__DIR__ . '/../assets/js/theme.js'); ?>"></script>
     <script src="/assets/js/firstpage.js?v=<?php echo filemtime(__DIR__ . '/../assets/js/firstpage.js'); ?>"></script>
-    <script src="/assets/js/tab_switch.js?v=<?php echo filemtime(__DIR__ . '/../assets/js/tab_switch.js'); ?>"></script>
     <script src="/assets/js/bandeja_permisos.js?v=<?php echo filemtime(__DIR__ . '/../assets/js/bandeja_permisos.js'); ?>"></script>
 </body>
 </html>

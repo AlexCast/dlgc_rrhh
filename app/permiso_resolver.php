@@ -2,9 +2,8 @@
 declare(strict_types=1);
 
 /**
- * Endpoint para aprobar/rechazar una solicitud de permiso en el nivel JEFE o RRHH.
- * El nivel JEFE solo lo puede resolver el jefe directo fijado en la solicitud (lo valida
- * el procedimiento proc_resolver_permisos_aprobaciones); el nivel RRHH requiere permiso del módulo 27.
+ * Endpoint para aprobar/rechazar una solicitud de permiso. El flujo es de un solo nivel:
+ * RRHH (módulo 27) es el único que resuelve la solicitud.
  */
 
 require_once __DIR__ . '/session_bootstrap.php';
@@ -35,7 +34,6 @@ if (!is_string($idActor) || trim($idActor) === '') {
 }
 
 $idPermiso   = (int) ($_POST['id_permiso'] ?? 0);
-$nivel       = strtoupper(trim($_POST['nivel'] ?? ''));
 $accion      = strtoupper(trim($_POST['accion'] ?? ''));
 $observacion = trim($_POST['observacion'] ?? '') ?: null;
 $metodoDescuento = strtoupper(trim($_POST['metodo_descuento'] ?? '')) ?: null;
@@ -43,20 +41,14 @@ $metodoDescuento = strtoupper(trim($_POST['metodo_descuento'] ?? '')) ?: null;
 if ($idPermiso <= 0) {
     responderJson(false, 'El ID de la solicitud no es válido.', 400);
 }
-if (!in_array($nivel, ['JEFE', 'RRHH'], true)) {
-    responderJson(false, 'Nivel de aprobación no válido.', 400);
-}
 if (!in_array($accion, ['APROBADO', 'RECHAZADO'], true)) {
     responderJson(false, 'La acción debe ser APROBADO o RECHAZADO.', 400);
 }
-if ($nivel === 'RRHH' && $accion === 'APROBADO' && !in_array($metodoDescuento, ['DINERO', 'VACACIONES', 'NO'], true)) {
+if ($accion === 'APROBADO' && !in_array($metodoDescuento, ['DINERO', 'VACACIONES', 'NO'], true)) {
     responderJson(false, 'Debes indicar si el permiso es remunerado (Sí, Vacaciones o No) antes de aprobar.', 400);
 }
 
-if ($nivel === 'JEFE' && !has_module_permission(3, 'actualizar')) {
-    responderJson(false, 'No tienes permiso para resolver solicitudes como jefe directo.', 403);
-}
-if ($nivel === 'RRHH' && !has_module_permission(27, 'actualizar')) {
+if (!has_module_permission(27, 'actualizar')) {
     responderJson(false, 'No tienes permiso para resolver solicitudes como RRHH.', 403);
 }
 
@@ -66,7 +58,7 @@ try {
     );
     $sentencia->execute([
         $idPermiso,
-        $nivel,
+        'RRHH',
         $idActor,
         $accion,
         $observacion,
@@ -79,7 +71,7 @@ try {
         responderJson(false, $resultado['mensaje'] ?? 'No se pudo resolver la aprobación.', 400);
     }
 
-    notificarResolucionSolicitud($conexion, $idPermiso, $nivel, $accion, $resultado['nuevo_estado_solicitud']);
+    notificarResolucionSolicitud($conexion, $idPermiso, $accion, $resultado['nuevo_estado_solicitud']);
 
     responderJson(true, $resultado['mensaje'], 200, ['nuevo_estado_solicitud' => $resultado['nuevo_estado_solicitud']]);
 
@@ -89,13 +81,12 @@ try {
 }
 
 /**
- * Notifica al empleado dueño de la solicitud cuando su estado agregado cambia
- * (rechazo inmediato en cualquier nivel, o aprobación final cuando ambos niveles aprueban).
+ * Notifica al empleado dueño de la solicitud cuando RRHH resuelve su solicitud.
  */
-function notificarResolucionSolicitud(PDO $conexion, int $idPermiso, string $nivel, string $accion, ?string $nuevoEstado): void
+function notificarResolucionSolicitud(PDO $conexion, int $idPermiso, string $accion, ?string $nuevoEstado): void
 {
     if (!in_array($nuevoEstado, ['APROBADO', 'RECHAZADO'], true)) {
-        return; // Sigue EN_REVISION: aún falta el otro nivel, no se notifica todavía.
+        return;
     }
 
     try {
@@ -119,7 +110,7 @@ function notificarResolucionSolicitud(PDO $conexion, int $idPermiso, string $niv
 
         $nombreEmpleadoHtml = htmlspecialchars((string) $empleado['primer_nombre'], ENT_QUOTES, 'UTF-8');
         $estadoTexto = $nuevoEstado === 'APROBADO' ? 'aprobada' : 'rechazada';
-        $responsableTexto = $nivel === 'JEFE' ? 'tu jefe directo' : 'RRHH';
+        $responsableTexto = 'RRHH';
         $badgeColor = $nuevoEstado === 'APROBADO' ? '#3ba86a' : '#e05d5d';
         $badgeBg = $nuevoEstado === 'APROBADO' ? '#eafaf1' : '#fdeceb';
 
