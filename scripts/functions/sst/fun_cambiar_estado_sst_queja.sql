@@ -21,8 +21,8 @@ BEGIN
         RETURN 'El encargado es obligatorio.';
     END IF;
 
-    IF westado IS NULL OR TRIM(westado) = '' THEN
-        RETURN 'El estado es obligatorio.';
+    IF westado IS NULL OR UPPER(TRIM(westado)) NOT IN ('RECIBIDA', 'EN_REVISION', 'CERRADA', 'CANCELADO_ENCARGADO') THEN
+        RETURN 'El estado indicado no es válido.';
     END IF;
 
     SELECT estado
@@ -40,11 +40,15 @@ BEGIN
         RETURN 'No se puede modificar una queja cancelada por el usuario.';
     END IF;
 
+    IF v_estado_actual = 'CERRADA' AND UPPER(TRIM(westado)) <> 'EN_REVISION' THEN
+        RETURN 'Una queja cerrada solo puede reabrirse a EN_REVISION.';
+    END IF;
+
     UPDATE t_sst_buzon_quejas
     SET estado = UPPER(TRIM(westado)),
         id_encargado = wid_encargado,
         respuesta = CASE WHEN wrespuesta IS NULL OR TRIM(wrespuesta) = '' THEN respuesta ELSE TRIM(wrespuesta) END,
-        fec_respuesta = CASE WHEN UPPER(TRIM(westado)) IN ('RESUELTO') THEN CURRENT_TIMESTAMP ELSE fec_respuesta END,
+        fec_respuesta = CASE WHEN UPPER(TRIM(westado)) IN ('CERRADA') THEN CURRENT_TIMESTAMP ELSE fec_respuesta END,
         cancelado_por = CASE WHEN UPPER(TRIM(westado)) = 'CANCELADO_ENCARGADO' THEN wid_encargado ELSE cancelado_por END,
         fec_cancelacion = CASE WHEN UPPER(TRIM(westado)) = 'CANCELADO_ENCARGADO' THEN CURRENT_TIMESTAMP ELSE fec_cancelacion END
     WHERE id_queja = wid_queja;

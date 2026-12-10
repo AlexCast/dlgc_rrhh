@@ -74,7 +74,7 @@ if (!$exportarPermitido) {
                         <?php elseif ($exportarModulo === 'festivos'): ?>
                             <option value="NACIONAL">Nacional</option><option value="EMPRESA">Empresa</option>
                         <?php else: ?>
-                            <option value="COPASST">COPASST</option><option value="COMITE_CONVIVENCIA">Comité de convivencia</option>
+                            <option value="COPASST">COPASST</option><option value="COMITE_CONVIVENCIA">Comité de convivencia</option><option value="BRIGADISTAS">Brigadistas</option>
                         <?php endif; ?>
                     </select>
                 </label>

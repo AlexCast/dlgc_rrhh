@@ -528,6 +528,23 @@ BEGIN
     SET NEW.fec_update = CURRENT_TIMESTAMP;
 END//
 
+-- t_sst_buzon_evidencias
+CREATE OR REPLACE TRIGGER tri_audit_sst_buzon_evidencias_ins
+BEFORE INSERT ON t_sst_buzon_evidencias
+FOR EACH ROW
+BEGIN
+    SET NEW.usr_insert = fun_audit_actor();
+    SET NEW.fec_insert = CURRENT_TIMESTAMP;
+END//
+
+CREATE OR REPLACE TRIGGER tri_audit_sst_buzon_evidencias_upd
+BEFORE UPDATE ON t_sst_buzon_evidencias
+FOR EACH ROW
+BEGIN
+    SET NEW.usr_update = fun_audit_actor();
+    SET NEW.fec_update = CURRENT_TIMESTAMP;
+END//
+
 -- t_permisos_aprobaciones
 CREATE OR REPLACE TRIGGER tri_audit_permisos_aprobaciones_ins
 BEFORE INSERT ON t_permisos_aprobaciones

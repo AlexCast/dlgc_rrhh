@@ -225,7 +225,7 @@ if ($modulo === 'comunicados' && in_array($categoria, ['GENERAL', 'URGENTE', 'EV
     $where[] = 'c.categoria = ?';
     $params[] = $categoria;
 }
-if ($modulo === 'quejas' && in_array($estado, ['PENDIENTE', 'EN PROCESO', 'RESUELTO', 'CANCELADO_ENCARGADO'], true)) {
+if ($modulo === 'quejas' && in_array($estado, ['RECIBIDA', 'EN_REVISION', 'AMPLIACION_SOLICITADA', 'CERRADA', 'CANCELADO_ENCARGADO'], true)) {
     $where[] = 'q.estado = ?';
     $params[] = $estado;
 }
@@ -233,7 +233,7 @@ if ($modulo === 'quejas' && in_array($tipo, ['QUEJA', 'SUGERENCIA', 'RECLAMO', '
     $where[] = 'q.tipo_peticion = ?';
     $params[] = $tipo;
 }
-if ($modulo === 'comite' && in_array($tipo, ['COPASST', 'COMITE_CONVIVENCIA'], true)) {
+if ($modulo === 'comite' && in_array($tipo, ['COPASST', 'COMITE_CONVIVENCIA', 'BRIGADISTAS'], true)) {
     $where[] = 'm.tipo_comite = ?';
     $params[] = $tipo;
 }

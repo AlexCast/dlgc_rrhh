@@ -6,7 +6,7 @@ $moduleId = 26;
 $requiredAction = 'crear';
 require_once __DIR__ . '/../../app/src_guard.php';
 
-$tiposComite = ['COPASST', 'COMITE_CONVIVENCIA'];
+$tiposComite = ['COPASST', 'COMITE_CONVIVENCIA', 'BRIGADISTAS'];
 
 include_once 'encab_sst.php';
 require_once __DIR__ . '/../../app/alert_helper.php';
@@ -18,7 +18,7 @@ render_alert_banner();
         <div class="editor-card">
             <header class="editor-header">
                 <h1 class="editor-title">Agregar Miembro al Comité</h1>
-                <p class="editor-subtitle">Registra un nuevo integrante del COPASST o Comité de Convivencia.</p>
+                <p class="editor-subtitle">Registra un nuevo integrante del COPASST, Comité de Convivencia o Brigada de Emergencias.</p>
             </header>
 
             <div class="editor-body">

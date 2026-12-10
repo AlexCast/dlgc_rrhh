@@ -29,7 +29,7 @@ if (!$registro) {
     exit();
 }
 
-$tiposComite = ['COPASST', 'COMITE_CONVIVENCIA'];
+$tiposComite = ['COPASST', 'COMITE_CONVIVENCIA', 'BRIGADISTAS'];
 
 include_once 'encab_sst.php';
 require_once __DIR__ . '/../../app/alert_helper.php';

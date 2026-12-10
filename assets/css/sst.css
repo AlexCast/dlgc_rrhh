@@ -596,4 +596,598 @@ body.dark-theme .sst-select:hover {
     .comunicados-admin-subtitle {
         display: none;
     }
+
+    .sst-header-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* =========================================
+   Encabezado del formato FRCCL-SST
+   ========================================= */
+.sst-header-card {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 1rem 1.1rem;
+    margin-bottom: 1.1rem;
+}
+
+.sst-header-title {
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--primary-color);
+    margin-bottom: 0.75rem;
+}
+
+.sst-header-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 0.75rem 1rem;
+}
+
+.sst-header-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+}
+
+.sst-header-label {
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+}
+
+.sst-header-value {
+    font-size: 0.9rem;
+    color: var(--text-main);
+    word-break: break-word;
+}
+
+/* =========================================
+   Bloques discriminados Queja / Sugerencia
+   ========================================= */
+.sst-block {
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 1rem 1.1rem;
+    margin-bottom: 1rem;
+    background: rgba(255, 255, 255, 0.35);
+}
+
+body.dark-theme .sst-block {
+    background: rgba(19, 27, 21, 0.35);
+}
+
+.sst-block-title {
+    font-weight: 700;
+    color: var(--text-main);
+    margin-bottom: 0.35rem;
+}
+
+.sst-hint {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    margin: 0 0 0.75rem;
+}
+
+.sst-check-group {
+    margin-top: 0.25rem;
+}
+
+.sst-check {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.6rem;
+    font-weight: 500;
+    color: var(--text-main);
+    cursor: pointer;
+}
+
+.sst-check input {
+    width: auto;
+    margin-top: 0.15rem;
+}
+
+.sst-ampliacion-form {
+    margin-top: 0.6rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.sst-ampliacion-form textarea {
+    width: 100%;
+    padding: 0.6rem 0.8rem;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    background: var(--bg-input, var(--bg-card));
+    color: var(--text-main);
+    font-family: inherit;
+    resize: vertical;
+}
+
+/* =========================================
+   Estados del formato FRCCL-SST
+   ========================================= */
+.status-recibida {
+    background: rgba(217, 119, 6, 0.12);
+    color: #d97706;
+}
+
+.status-en-revision {
+    background: rgba(37, 99, 235, 0.12);
+    color: #2563eb;
+}
+
+.status-ampliacion-solicitada {
+    background: rgba(124, 58, 237, 0.12);
+    color: #7c3aed;
+}
+
+.status-cerrada {
+    background: rgba(59, 168, 106, 0.12);
+    color: #2f8f57;
+}
+
+/* =========================================
+   Tarjeta administrativa del Buzón (listar_quejas.php)
+   ========================================= */
+.sst-queja-card--admin {
+    padding: 0;
+    overflow: hidden;
+    border: 1px solid rgba(59, 168, 106, 0.4);
+    box-shadow: 0 10px 28px rgba(59, 168, 106, 0.08);
+}
+
+body.dark-theme .sst-queja-card--admin {
+    border-color: rgba(59, 168, 106, 0.45);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+}
+
+.sst-card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    padding: 1rem 1.15rem;
+    border-bottom: 1px solid var(--border-color);
+    background: var(--bg-secondary);
+}
+
+.sst-card-head-left,
+.sst-card-head-right {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+}
+
+.sst-type-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.32rem 0.7rem;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.sst-type-queja {
+    background: rgba(220, 38, 38, 0.12);
+    color: #dc2626;
+    border: 1px solid rgba(220, 38, 38, 0.22);
+}
+
+.sst-type-sugerencia {
+    background: rgba(37, 99, 235, 0.12);
+    color: #2563eb;
+    border: 1px solid rgba(37, 99, 235, 0.22);
+}
+
+.sst-type-reclamo {
+    background: rgba(217, 119, 6, 0.12);
+    color: #d97706;
+    border: 1px solid rgba(217, 119, 6, 0.22);
+}
+
+.sst-type-denuncia {
+    background: rgba(124, 58, 237, 0.12);
+    color: #7c3aed;
+    border: 1px solid rgba(124, 58, 237, 0.22);
+}
+
+.sst-queja-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+}
+
+.sst-ticket {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    letter-spacing: 0.02em;
+}
+
+.sst-pdf-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.32rem 0.7rem;
+    border-radius: 999px;
+    background: rgba(220, 38, 38, 0.08);
+    border: 1px solid rgba(220, 38, 38, 0.25);
+    color: #dc2626;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    text-decoration: none;
+    text-transform: uppercase;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.sst-pdf-btn:hover {
+    background: rgba(220, 38, 38, 0.16);
+    border-color: rgba(220, 38, 38, 0.4);
+    color: #b91c1c;
+}
+
+.sst-queja-footer-actions {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.sst-queja-date {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+}
+
+/* Identidad del reportante */
+.sst-reporter {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.85rem;
+    padding: 1rem 1.15rem;
+    background: var(--bg-card);
+}
+
+.sst-reporter-avatar {
+    flex-shrink: 0;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #3ba86a 0%, #2f8f57 100%);
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 0.95rem;
+    letter-spacing: 0.03em;
+}
+
+.sst-reporter-body {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.sst-reporter-name {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--text-main);
+    margin-bottom: 0.35rem;
+}
+
+.sst-reporter-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 1.1rem;
+}
+
+.sst-reporter-meta + .sst-reporter-meta {
+    margin-top: 0.3rem;
+}
+
+.sst-reporter-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.83rem;
+    color: var(--text-muted);
+}
+
+.sst-reporter-item i {
+    color: var(--primary-color);
+    font-size: 0.75rem;
+    width: 0.95rem;
+    text-align: center;
+}
+
+/* Asunto */
+.sst-queja-card--admin .sst-queja-subject {
+    margin: 0;
+    padding: 0.9rem 1.15rem 0;
+    font-size: 1.05rem;
+}
+
+/* Etiquetas de sección */
+.sst-section-label {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    margin: 0.9rem 1.15rem 0.55rem;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+}
+
+.sst-section-label i {
+    color: var(--primary-color);
+}
+
+/* Relación de los hechos (Queja) */
+.sst-facts {
+    margin: 0 1.15rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 0.65rem 1rem;
+    padding-bottom: 0.9rem;
+}
+
+.sst-fact {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    padding: 0.65rem 0.8rem;
+    min-width: 0;
+}
+
+.sst-fact dt {
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--primary-color);
+    margin-bottom: 0.25rem;
+}
+
+.sst-fact dd {
+    margin: 0;
+    font-size: 0.88rem;
+    line-height: 1.5;
+    color: var(--text-main);
+    word-break: break-word;
+}
+
+.sst-fact--full {
+    grid-column: 1 / -1;
+}
+
+/* Sugerencias (2.1 / 2.2) */
+.sst-sugerencia-list {
+    margin: 0 1.15rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    padding-bottom: 0.9rem;
+}
+
+.sst-sugerencia-block {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    padding: 0.7rem 0.85rem;
+}
+
+.sst-sugerencia-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: #2563eb;
+    margin-bottom: 0.3rem;
+}
+
+.sst-sugerencia-block p {
+    margin: 0;
+    font-size: 0.88rem;
+    line-height: 1.5;
+    color: var(--text-main);
+    word-break: break-word;
+}
+
+/* Descripción (Reclamo / Denuncia) */
+.sst-queja-card--admin .sst-queja-desc {
+    margin: 0 1.15rem 0.9rem;
+    padding: 0.7rem 0.85rem;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+}
+
+/* Chips de evidencias */
+.sst-queja-card--admin .sst-evidencias {
+    margin: 0 1.15rem 0.9rem;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.sst-evidencia-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    max-width: 100%;
+    padding: 0.45rem 0.75rem;
+    border-radius: 999px;
+    background: rgba(37, 99, 235, 0.08);
+    border: 1px solid rgba(37, 99, 235, 0.2);
+    color: #2563eb;
+    font-size: 0.82rem;
+    text-decoration: none;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.sst-evidencia-chip:hover {
+    background: rgba(37, 99, 235, 0.15);
+    border-color: rgba(37, 99, 235, 0.35);
+    color: #1d4ed8;
+}
+
+.sst-evidencia-chip-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 260px;
+}
+
+/* Callouts de ampliación / respuesta */
+.sst-callout {
+    margin: 0 1.15rem 0.9rem;
+    padding: 0.8rem 0.95rem;
+    border-radius: 10px;
+    border: 1px solid;
+    font-size: 0.88rem;
+    line-height: 1.5;
+}
+
+.sst-callout-head {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-weight: 700;
+    margin-bottom: 0.35rem;
+}
+
+.sst-callout p {
+    margin: 0;
+    color: var(--text-main);
+    word-break: break-word;
+}
+
+.sst-callout-sub {
+    margin-top: 0.6rem;
+    padding-top: 0.6rem;
+    border-top: 1px dashed var(--border-color);
+}
+
+.sst-callout-sub strong {
+    display: block;
+    margin-bottom: 0.2rem;
+    font-size: 0.8rem;
+}
+
+.sst-callout--ampliacion {
+    background: rgba(217, 119, 6, 0.07);
+    border-color: rgba(217, 119, 6, 0.25);
+}
+
+.sst-callout--ampliacion .sst-callout-head {
+    color: #b45309;
+}
+
+.sst-callout--respuesta {
+    background: rgba(59, 168, 106, 0.08);
+    border-color: rgba(59, 168, 106, 0.25);
+}
+
+.sst-callout--respuesta .sst-callout-head {
+    color: #2f8f57;
+}
+
+/* Acciones de gestión */
+.sst-card-actions {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 0.75rem;
+    padding: 1rem 1.15rem;
+    border-top: 1px solid var(--border-color);
+    background: var(--bg-secondary);
+}
+
+.sst-action-panel {
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    background: var(--bg-card);
+    padding: 0.85rem 0.95rem;
+}
+
+.sst-action-panel--ampliacion {
+    border-style: dashed;
+}
+
+.sst-action-panel-title {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 0.65rem;
+}
+
+.sst-action-panel-title i {
+    color: var(--primary-color);
+}
+
+.sst-action-panel--ampliacion .sst-action-panel-title i {
+    color: #d97706;
+}
+
+.sst-action-panel .sst-admin-row {
+    align-items: flex-end;
+}
+
+.sst-admin-field .form-label {
+    color: var(--text-main);
+}
+
+.sst-admin-field .form-select {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    font-size: 0.9rem;
+    color: var(--text-main);
+    background: var(--bg-input, var(--bg-card));
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    cursor: pointer;
+}
+
+.sst-admin-field .form-select:focus {
+    outline: none;
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 4px rgba(59, 168, 106, 0.16);
+}
+
+@media (max-width: 768px) {
+    .sst-card-head {
+        align-items: flex-start;
+    }
+
+    .sst-card-head-right {
+        margin-left: auto;
+    }
+
+    .sst-card-actions {
+        grid-template-columns: 1fr;
+    }
 }

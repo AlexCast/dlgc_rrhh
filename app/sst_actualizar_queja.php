@@ -2,7 +2,9 @@
 declare(strict_types=1);
 
 /**
- * Endpoint para actualizar una queja/sugerencia propia dentro de los 5 minutos.
+ * Endpoint para actualizar una queja/sugerencia propia dentro de los 5 minutos
+ * posteriores a su radicación. Solo edita campos de texto; los adjuntos son
+ * inmutables tras el envío.
  */
 
 require_once __DIR__ . '/session_bootstrap.php';
@@ -35,30 +37,84 @@ if (!is_string($idUsuario) || trim($idUsuario) === '') {
     responderJson(false, 'Sesión inválida.', 401);
 }
 
-$idQueja       = filter_input(INPUT_POST, 'id_queja', FILTER_VALIDATE_INT);
-$tipoPeticion  = strtoupper(trim($_POST['tipo_peticion'] ?? ''));
-$asunto        = trim($_POST['asunto'] ?? '');
-$descripcion   = trim($_POST['descripcion'] ?? '');
-
+$idQueja = filter_input(INPUT_POST, 'id_queja', FILTER_VALIDATE_INT);
 if (!$idQueja || $idQueja <= 0) {
     responderJson(false, 'El ID de la queja no es válido.', 400);
 }
 
-if (!in_array($tipoPeticion, ['QUEJA', 'SUGERENCIA', 'RECLAMO', 'DENUNCIA'], true)) {
+$tiposPermitidos = ['QUEJA', 'SUGERENCIA', 'RECLAMO', 'DENUNCIA'];
+
+$tipoPeticion = strtoupper(trim((string) ($_POST['tipo_peticion'] ?? '')));
+if (!in_array($tipoPeticion, $tiposPermitidos, true)) {
     responderJson(false, 'El tipo de petición no es válido.', 400);
 }
 
+$asunto = trim((string) ($_POST['asunto'] ?? ''));
 if ($asunto === '' || mb_strlen($asunto) < 5) {
     responderJson(false, 'El asunto debe tener al menos 5 caracteres.', 400);
 }
 
-if ($descripcion === '' || mb_strlen($descripcion) < 10) {
-    responderJson(false, 'La descripción debe tener al menos 10 caracteres.', 400);
+$firmaElectronica = ((((string) ($_POST['firma_electronica'] ?? '')) === '1') || filter_var($_POST['firma_electronica'] ?? null, FILTER_VALIDATE_BOOL));
+if (in_array($tipoPeticion, ['QUEJA', 'SUGERENCIA'], true) && !$firmaElectronica) {
+    responderJson(false, 'Debes confirmar la firma/autoría del formato antes de enviarlo.', 400);
+}
+
+$descripcion           = trim((string) ($_POST['descripcion'] ?? ''));
+$hechosSujeto          = trim((string) ($_POST['hechos_sujeto'] ?? ''));
+$hechosTiempo          = trim((string) ($_POST['hechos_tiempo'] ?? ''));
+$hechosModo            = trim((string) ($_POST['hechos_modo'] ?? ''));
+$hechosLugar           = trim((string) ($_POST['hechos_lugar'] ?? ''));
+$hechosDetalles        = trim((string) ($_POST['hechos_detalles'] ?? ''));
+$hasEvidence           = ((((string) ($_POST['has_evidence'] ?? '')) === '1') || filter_var($_POST['has_evidence'] ?? null, FILTER_VALIDATE_BOOL));
+$pruebasDescripcion    = trim((string) ($_POST['pruebas_descripcion'] ?? ''));
+$sugerenciaPrevencion  = trim((string) ($_POST['sugerencia_prevencion'] ?? ''));
+$sugerenciaCorreccion  = trim((string) ($_POST['sugerencia_correccion'] ?? ''));
+
+if ($tipoPeticion === 'QUEJA') {
+    if ($hechosSujeto === '' || $hechosTiempo === '' || $hechosModo === '' || $hechosLugar === '') {
+        responderJson(false, 'Queja: completa la relación de los hechos (sujeto, tiempo, modo y lugar).', 400);
+    }
+    if ($hasEvidence && $pruebasDescripcion === '') {
+        responderJson(false, 'Queja: relaciona las pruebas aportadas.', 400);
+    }
+    if (!$hasEvidence) {
+        $pruebasDescripcion = '';
+    }
+} elseif ($tipoPeticion === 'SUGERENCIA') {
+    if ($sugerenciaPrevencion === '' && $sugerenciaCorreccion === '') {
+        responderJson(false, 'Sugerencia: completa al menos 2.1 Prevención o 2.2 Corrección.', 400);
+    }
+    $hasEvidence = false;
+    $pruebasDescripcion = '';
+} else {
+    if ($descripcion === '' || mb_strlen($descripcion) < 10) {
+        responderJson(false, 'La descripción debe tener al menos 10 caracteres.', 400);
+    }
+    $hasEvidence = false;
+    $pruebasDescripcion = '';
 }
 
 try {
-    $sentencia = $conexion->prepare('SELECT fun_update_sst_queja(?, ?, ?, ?, ?);');
-    $sentencia->execute([$idQueja, $idUsuario, $tipoPeticion, $asunto, $descripcion]);
+    $sentencia = $conexion->prepare(
+        'SELECT fun_update_sst_queja(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);'
+    );
+    $sentencia->execute([
+        $idQueja,
+        $idUsuario,
+        $tipoPeticion,
+        $asunto,
+        $descripcion !== '' ? $descripcion : null,
+        $firmaElectronica ? 1 : 0,
+        $hechosSujeto !== '' ? $hechosSujeto : null,
+        $hechosTiempo !== '' ? $hechosTiempo : null,
+        $hechosModo !== '' ? $hechosModo : null,
+        $hechosLugar !== '' ? $hechosLugar : null,
+        $hechosDetalles !== '' ? $hechosDetalles : null,
+        $hasEvidence ? 1 : 0,
+        $pruebasDescripcion !== '' ? $pruebasDescripcion : null,
+        $sugerenciaPrevencion !== '' ? $sugerenciaPrevencion : null,
+        $sugerenciaCorreccion !== '' ? $sugerenciaCorreccion : null,
+    ]);
 
     $resultado = (string) $sentencia->fetchColumn();
 

@@ -25,7 +25,7 @@ require_once __DIR__ . '/../../app/helpers/InputSanitizer.php';
 $idMiembro = InputSanitizer::intValue($_POST['id_miembro'] ?? null, 1);
 $nombreCompleto = InputSanitizer::boundedText($_POST['nombre_completo'] ?? null, 100);
 $cargo = InputSanitizer::boundedText($_POST['cargo'] ?? null, 50);
-$tipoComite = InputSanitizer::whitelist($_POST['tipo_comite'] ?? null, ['COPASST', 'COMITE_CONVIVENCIA']);
+$tipoComite = InputSanitizer::whitelist($_POST['tipo_comite'] ?? null, ['COPASST', 'COMITE_CONVIVENCIA', 'BRIGADISTAS']);
 $correo = InputSanitizer::email((string) ($_POST['correo'] ?? ''));
 $telefono = InputSanitizer::telefono($_POST['telefono'] ?? '') ?? '';
 $orden = InputSanitizer::intValue($_POST['orden_visualizacion'] ?? null, 0) ?? 0;

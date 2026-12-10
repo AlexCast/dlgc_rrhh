@@ -27,7 +27,7 @@ BEGIN
         RETURN 'No se encontró la queja para cancelar.';
     END IF;
 
-    IF v_estado IN ('RESUELTO', 'CANCELADO_USUARIO', 'CANCELADO_ENCARGADO') THEN
+    IF v_estado IN ('CERRADA', 'CANCELADO_USUARIO', 'CANCELADO_ENCARGADO') THEN
         RETURN 'La queja ya no se puede cancelar.';
     END IF;
 

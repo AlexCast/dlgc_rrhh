@@ -27,7 +27,7 @@ render_alert_banner();
     <div class="comunicados-admin-header">
         <div class="comunicados-admin-title">
             <h1>Directorio de Comités SST</h1>
-            <p class="comunicados-admin-subtitle">Gestiona los miembros del COPASST y del Comité de Convivencia Laboral.</p>
+            <p class="comunicados-admin-subtitle">Gestiona los miembros del COPASST, el Comité de Convivencia Laboral y la Brigada de Emergencias.</p>
         </div>
         <?php if (has_module_permission(26, 'crear')): ?>
         <a href="forma_comite.php" class="btn btn-primary">

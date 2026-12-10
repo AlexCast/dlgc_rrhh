@@ -28,7 +28,7 @@ if ($idQueja <= 0 || $estado === '' || !is_string($idEncargado) || trim($idEncar
     exit();
 }
 
-if (!in_array($estado, ['EN PROCESO', 'RESUELTO', 'CANCELADO_ENCARGADO'], true)) {
+if (!in_array($estado, ['EN_REVISION', 'CERRADA', 'CANCELADO_ENCARGADO'], true)) {
     header('Location: listar_quejas.php?error=estado');
     exit();
 }
@@ -51,14 +51,14 @@ exit();
 
 /**
  * Notifica al usuario que radicó la queja/sugerencia el cambio de estado hecho por el
- * encargado SST. Funciona para RESUELTO, CANCELADO_ENCARGADO y EN PROCESO.
+ * encargado SST. Funciona para CERRADA, CANCELADO_ENCARGADO y EN_REVISION.
  */
 function notificarResolucionQueja(PDO $conexion, int $idQueja, string $idEncargado, string $estado): void
 {
     $estados = [
-        'RESUELTO'            => ['texto' => 'resuelta', 'badgeBg' => '#eafaf1', 'badgeColor' => '#3ba86a'],
+        'CERRADA'            => ['texto' => 'cerrada', 'badgeBg' => '#eafaf1', 'badgeColor' => '#3ba86a'],
         'CANCELADO_ENCARGADO' => ['texto' => 'cancelada', 'badgeBg' => '#fdeceb', 'badgeColor' => '#e05d5d'],
-        'EN PROCESO'          => ['texto' => 'en proceso', 'badgeBg' => '#fff8e6', 'badgeColor' => '#b7791f'],
+        'EN_REVISION'        => ['texto' => 'puesta en revisión', 'badgeBg' => '#fff8e6', 'badgeColor' => '#b7791f'],
     ];
 
     if (!isset($estados[$estado])) {
@@ -132,7 +132,7 @@ function notificarResolucionQueja(PDO $conexion, int $idQueja, string $idEncarga
                             %s
 
                             <div style="text-align: center; margin: 24px 0;">
-                                <a href="https://dlgchr.com.co" style="display: inline-block; background-color: #3ba86a; color: #ffffff !important; text-decoration: none; padding: 14px 28px; border-radius: 12px; font-weight: 600; font-size: 1rem;">Ir al módulo SST</a>
+                                <a href="https://lagrancacharreria.tech" style="display: inline-block; background-color: #3ba86a; color: #ffffff !important; text-decoration: none; padding: 14px 28px; border-radius: 12px; font-weight: 600; font-size: 1rem;">Ir al módulo SST</a>
                             </div>
 
                             <p style="margin: 0; line-height: 1.6; font-size: 0.85rem; color: #6b7280;">Ingresa al portal DLGC RRHH para revisar el detalle de tu solicitud.</p>

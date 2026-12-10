@@ -47,21 +47,43 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // Formulario de queja
+    // Formulario de queja / sugerencia (FRCCL-SST)
     const form = document.getElementById('sst-queja-form');
+    if (!form) {
+        return;
+    }
+
     const feedback = document.getElementById('sst-form-feedback');
     const btnEnviar = document.getElementById('btn-enviar-queja');
     const btnCancelarEdicion = document.getElementById('btn-cancelar-edicion');
     const inputIdQueja = document.getElementById('id_queja');
-
-    if (!form) {
-        return;
-    }
+    const selectTipo = document.getElementById('tipo_peticion');
+    const bloqueQueja = document.getElementById('bloque-queja');
+    const bloqueSugerencia = document.getElementById('bloque-sugerencia');
+    const bloqueDescripcion = document.getElementById('bloque-descripcion');
+    const checkHasEvidence = document.getElementById('has_evidence');
+    const grupoPruebasDesc = document.getElementById('grupo-pruebas-descripcion');
+    const grupoEvidencias = document.getElementById('grupo-evidencias');
+    const inputEvidencias = document.getElementById('evidencias');
+    const evidenciasLista = document.getElementById('evidencias-lista');
+    const checkFirma = document.getElementById('firma_electronica');
 
     const csrfToken = form.dataset.csrfToken || '';
     const guardarUrl = '/app/sst_guardar_queja.php';
     const actualizarUrl = '/app/sst_actualizar_queja.php';
     const cancelarUrl = '/app/sst_cancelar_queja.php';
+    const responderAmpliacionUrl = '/app/sst_responder_ampliacion.php';
+
+    const MIME_EXT = {
+        'image/jpeg': ['jpg', 'jpeg'],
+        'image/png': ['png'],
+        'image/webp': ['webp'],
+        'application/pdf': ['pdf']
+    };
+    const MAX_BYTES = 10 * 1024 * 1024;
+    const MAX_ARCHIVOS = 5;
+
+    let editando = false;
 
     function mostrarFeedback(mensaje, tipo) {
         feedback.textContent = mensaje;
@@ -92,13 +114,79 @@ document.addEventListener('DOMContentLoaded', () => {
     function resetFormulario() {
         form.reset();
         inputIdQueja.value = '';
+        editando = false;
+        inputEvidencias.disabled = false;
+        evidenciasLista.textContent = '';
         btnEnviar.textContent = 'Enviar';
         btnCancelarEdicion.style.display = 'none';
+        actualizarBloques();
+        mostrarFeedback('', 'info');
+        feedback.className = 'sst-feedback';
     }
+
+    function actualizarBloquePruebas() {
+        const mostrar = selectTipo.value === 'QUEJA' && checkHasEvidence.checked;
+        grupoPruebasDesc.hidden = !mostrar;
+        grupoEvidencias.hidden = !mostrar || editando;
+        if (!mostrar) {
+            inputEvidencias.value = '';
+            evidenciasLista.textContent = '';
+        }
+    }
+
+    function actualizarBloques() {
+        const tipo = selectTipo.value;
+        bloqueQueja.hidden = tipo !== 'QUEJA';
+        bloqueSugerencia.hidden = tipo !== 'SUGERENCIA';
+        bloqueDescripcion.hidden = !(tipo === 'RECLAMO' || tipo === 'DENUNCIA');
+        actualizarBloquePruebas();
+    }
+
+    selectTipo.addEventListener('change', actualizarBloques);
+    checkHasEvidence.addEventListener('change', actualizarBloquePruebas);
+
+    inputEvidencias.addEventListener('change', () => {
+        const files = Array.from(inputEvidencias.files || []);
+        if (files.length > MAX_ARCHIVOS) {
+            mostrarFeedback('Máximo ' + MAX_ARCHIVOS + ' archivos.', 'error');
+            inputEvidencias.value = '';
+            evidenciasLista.textContent = '';
+            return;
+        }
+
+        for (const f of files) {
+            const ext = (f.name.split('.').pop() || '').toLowerCase();
+            const extensionesValidas = Object.values(MIME_EXT).some(lista => lista.includes(ext));
+            if (!extensionesValidas || f.size <= 0 || f.size > MAX_BYTES) {
+                mostrarFeedback('Archivo no permitido: ' + f.name + ' (JPG/PNG/WebP/PDF, máx. 10 MB).', 'error');
+                inputEvidencias.value = '';
+                evidenciasLista.textContent = '';
+                return;
+            }
+        }
+
+        evidenciasLista.textContent = files.map(f => f.name + ' (' + Math.round(f.size / 1024) + ' KB)').join(' · ');
+    });
 
     form.addEventListener('submit', async (event) => {
         event.preventDefault();
         if (btnEnviar.disabled) {
+            return;
+        }
+
+        const tipo = selectTipo.value;
+        if (!tipo) {
+            mostrarFeedback('Selecciona el tipo de petición.', 'error');
+            return;
+        }
+
+        if ((tipo === 'QUEJA' || tipo === 'SUGERENCIA') && !checkFirma.checked) {
+            mostrarFeedback('Debes confirmar la firma/autoría del formato antes de enviarlo.', 'error');
+            return;
+        }
+
+        if (tipo === 'QUEJA' && checkHasEvidence.checked && inputEvidencias.files.length === 0 && !document.getElementById('pruebas_descripcion').value.trim()) {
+            mostrarFeedback('Relaciona las pruebas aportadas o adjunta al menos un archivo.', 'error');
             return;
         }
 
@@ -137,28 +225,37 @@ document.addEventListener('DOMContentLoaded', () => {
 
     btnCancelarEdicion.addEventListener('click', resetFormulario);
 
-    // Editar queja
+    // Editar queja (solo campos de texto; los adjuntos son inmutables)
     document.querySelectorAll('.btn-edit-queja').forEach(boton => {
         boton.addEventListener('click', () => {
-            const card = boton.closest('.sst-queja-card');
-            if (!card) {
+            const id = boton.dataset.id;
+            const datos = (window.SST_QUEJAS_EDITABLES || {})[id];
+            if (!datos) {
                 return;
             }
 
-            const idQueja = card.dataset.id;
-            const tipo = card.querySelector('.sst-queja-type')?.textContent?.trim() || '';
-            const asunto = card.querySelector('.sst-queja-subject')?.textContent?.trim() || '';
-            const descripcion = card.querySelector('.sst-queja-desc')?.innerText?.trim() || '';
+            inputIdQueja.value = id;
+            selectTipo.value = datos.tipo_peticion || '';
+            document.getElementById('asunto').value = datos.asunto || '';
+            document.getElementById('descripcion').value = datos.descripcion || '';
+            document.getElementById('hechos_sujeto').value = datos.hechos_sujeto || '';
+            document.getElementById('hechos_tiempo').value = datos.hechos_tiempo || '';
+            document.getElementById('hechos_modo').value = datos.hechos_modo || '';
+            document.getElementById('hechos_lugar').value = datos.hechos_lugar || '';
+            document.getElementById('hechos_detalles').value = datos.hechos_detalles || '';
+            checkHasEvidence.checked = !!datos.has_evidence;
+            document.getElementById('pruebas_descripcion').value = datos.pruebas_descripcion || '';
+            document.getElementById('sugerencia_prevencion').value = datos.sugerencia_prevencion || '';
+            document.getElementById('sugerencia_correccion').value = datos.sugerencia_correccion || '';
+            checkFirma.checked = true;
 
-            inputIdQueja.value = idQueja;
-            document.getElementById('tipo_peticion').value = tipo;
-            document.getElementById('asunto').value = asunto;
-            document.getElementById('descripcion').value = descripcion;
+            editando = true;
+            actualizarBloques();
+            inputEvidencias.disabled = true;
 
             btnEnviar.textContent = 'Actualizar';
             btnCancelarEdicion.style.display = 'inline-block';
 
-            // Abrir pestaña del buzón y hacer scroll
             const tabBuzon = document.querySelector('.tab-switch-btn[data-tab="buzon"]');
             if (tabBuzon) {
                 tabBuzon.click();
@@ -201,4 +298,54 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
     });
+
+    // Responder ampliación de información solicitada por el Comité
+    document.querySelectorAll('.sst-ampliacion-form').forEach(formAmpliacion => {
+        formAmpliacion.addEventListener('submit', async (event) => {
+            event.preventDefault();
+
+            const idQueja = formAmpliacion.dataset.id;
+            const textarea = formAmpliacion.querySelector('textarea[name="ampliacion_respuesta"]');
+            const boton = formAmpliacion.querySelector('button[type="submit"]');
+            const valor = textarea ? textarea.value.trim() : '';
+
+            if (!valor) {
+                alert('Escribe tu respuesta a la ampliación.');
+                return;
+            }
+
+            boton.disabled = true;
+
+            try {
+                const body = new URLSearchParams();
+                body.set('csrf_token', csrfToken);
+                body.set('id_queja', idQueja);
+                body.set('ampliacion_respuesta', valor);
+
+                const response = await fetch(responderAmpliacionUrl, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
+                        'X-Requested-With': 'XMLHttpRequest'
+                    },
+                    body: body.toString()
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    window.location.reload();
+                } else {
+                    alert(data.message || 'No se pudo enviar la respuesta.');
+                    boton.disabled = false;
+                }
+            } catch (error) {
+                alert('Error de conexión. Intenta de nuevo.');
+                boton.disabled = false;
+            }
+        });
+    });
+
+    // Estado inicial de los bloques según el selector
+    actualizarBloques();
 });
