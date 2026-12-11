@@ -2,6 +2,18 @@
 // Iniciar sesión para que el token CSRF del formulario esté disponible.
 declare(strict_types=1);
 require_once __DIR__ . '/../app/session_bootstrap.php';
+
+// Si ya hay una sesión activa, ir directo al dashboard en lugar de mostrar el login.
+$sesionActiva = !empty($_SESSION['user_id'])
+    && isset($_SESSION['last_activity_timestamp'])
+    && is_int($_SESSION['last_activity_timestamp'])
+    && (time() - $_SESSION['last_activity_timestamp']) <= SESSION_INACTIVITY_TIMEOUT_SECONDS;
+
+if ($sesionActiva) {
+    header('Location: /templates/firstpage.php', true, 302);
+    exit;
+}
+
 require_once __DIR__ . '/../app/csrf_guard.php';
 require_once __DIR__ . '/../app/helpers/TurnstileHelper.php';
 

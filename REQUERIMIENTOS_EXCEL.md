@@ -145,7 +145,7 @@
 | GEN-RNF-002 | La cookie de sesión debe usar `Secure` de forma dinámica según HTTPS. | ☐ | ☐ | ☐ | app/session_bootstrap.php |
 | GEN-RNF-003 | La cookie de sesión debe usar `SameSite=Lax`. | ☐ | ☐ | ☐ | app/session_bootstrap.php |
 | GEN-RNF-004 | Debe activarse `session.use_strict_mode` y `session.use_only_cookies`. | ☐ | ☐ | ☐ | app/session_bootstrap.php |
-| GEN-RNF-005 | La duración de la cookie de sesión debe ser de navegador (lifetime 0) con `gc_maxlifetime` de 1800s. | ☐ | ☐ | ☐ | app/session_bootstrap.php |
+| GEN-RNF-005 | La duración de la cookie de sesión debe ser de navegador (lifetime 0) con `gc_maxlifetime` de 600s. | ☐ | ☐ | ☐ | app/session_bootstrap.php |
 | GEN-RNF-006 | Todo formulario POST debe incluir token CSRF de 32 bytes (64 hex) validado en servidor con `hash_equals`. | ☐ | ☐ | ☐ | app/csrf_guard.php |
 | GEN-RNF-007 | Toda consulta debe usar sentencias preparadas nativas de PDO (`EMULATE_PREPARES=false`). | ☐ | ☐ | ☐ | app/conexion.php |
 | GEN-RNF-008 | La auditoría (usr_insert/fec_insert/usr_update/fec_update/usr_delete/fec_delete) debe completarse exclusivamente por triggers de PostgreSQL. | ☐ | ☐ | ☐ | scripts/triggers/auditorias.sql; varios endpoints la setean manualmente (ADI) |
@@ -287,7 +287,7 @@
 | LOG-RNF-004 | La respuesta del captcha debe validarse contra la API de Cloudflare con timeout de 10s antes de procesar credenciales. | ☐ | ☐ | ☐ | app/helpers/TurnstileHelper.php |
 | LOG-RNF-005 | Las claves de Turnstile deben residir en configuración no versionada. | ☐ | ☐ | ☐ | config/turnstile_config.php(.example) |
 | LOG-RNF-006 | La sesión debe vincularse al User-Agent y terminar si este cambia. | ☐ | ☐ | ☐ | app/auth_guard.php |
-| LOG-RNF-007 | La sesión debe expirar tras 30 minutos de inactividad. | ☐ | ☐ | ☐ | app/auth_guard.php |
+| LOG-RNF-007 | La sesión debe expirar tras 10 minutos de inactividad. | ☐ | ☐ | ☐ | app/auth_guard.php |
 | LOG-RNF-008 | Los intentos deben registrarse con upsert atómico (`ON CONFLICT DO UPDATE`) para evitar condiciones de carrera. | ☐ | ☐ | ☐ | RateLimiter sobre t_intentos_correo |
 | LOG-RNF-009 | Los tokens usados/expirados deben purgarse físicamente mediante triggers y scripts de limpieza programables. | ☐ | ☐ | ☐ | borrado_fisico.sql, scripts/cleanup_*.php |
 | LOG-RNF-010 | Los correos transaccionales deben usar plantilla HTML con identidad corporativa y versión de texto plano alternativa. | ☐ | ☐ | ☐ | app/helpers/Mailer.php |

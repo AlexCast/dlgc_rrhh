@@ -10,6 +10,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/helpers/CookieHelper.php';
 require_once __DIR__ . '/helpers/RememberMeHelper.php';
+require_once __DIR__ . '/helpers/SessionManager.php';
 
 /**
  * Ends the current session safely and redirects to login.
@@ -77,8 +78,18 @@ if (!is_string($login_user_agent) || hash_equals($login_user_agent, $current_use
     terminate_session_and_redirect();
 }
 
-// Automatic logout after 30 minutes of inactivity.
-$inactivity_timeout_seconds = 30 * 60;
+// Single-session enforcement: only the most recently authenticated session
+// for this user is valid. A missing token means the session predates this
+// control (or registration failed), so it is not enforced.
+$sessionToken = $_SESSION['session_token'] ?? null;
+if (is_string($sessionToken) && $sessionToken !== '') {
+    if (!SessionManager::isCurrent($conexion, (string) $_SESSION['user_id'], $sessionToken)) {
+        terminate_session_and_redirect();
+    }
+}
+
+// Automatic logout after 10 minutes of inactivity.
+$inactivity_timeout_seconds = SESSION_INACTIVITY_TIMEOUT_SECONDS;
 $current_timestamp = time();
 $last_activity_timestamp = $_SESSION['last_activity_timestamp'] ?? null;
 

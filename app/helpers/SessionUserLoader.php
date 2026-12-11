@@ -9,6 +9,7 @@ declare(strict_types=1);
  */
 
 require_once __DIR__ . '/../conexion.php';
+require_once __DIR__ . '/SessionManager.php';
 
 /**
  * Carga los datos del usuario y sus permisos en la sesión activa.
@@ -72,6 +73,11 @@ function load_user_session(PDO $conexion, string $idUsuario): bool
         } catch (PDOException $e) {
             error_log('Error al cargar foto de perfil en sesión: ' . $e->getMessage());
         }
+
+        // Registrar la sesión activa en t_sesiones (una sola sesión por cuenta).
+        // Si el registro falla, session_token queda null y auth_guard no aplica
+        // el control de sesión única (falla abierta).
+        $_SESSION['session_token'] = SessionManager::register($conexion, $idUsuario);
 
         return true;
     } catch (PDOException $e) {

@@ -5,6 +5,7 @@ DROP TABLE IF EXISTS t_sst_buzon_quejas;
 DROP TABLE IF EXISTS t_sst_comite_miembros;
 DROP TABLE IF EXISTS t_codigos_registro;
 DROP TABLE IF EXISTS t_remember_tokens;
+DROP TABLE IF EXISTS t_sesiones;
 DROP TABLE IF EXISTS t_intentos_correo;
 DROP TABLE IF EXISTS t_intentos_subida;
 DROP TABLE IF EXISTS t_verificacion_correo;
@@ -680,6 +681,21 @@ CREATE TABLE IF NOT EXISTS t_remember_tokens (
 
 -- En MariaDB los índices con WHERE (parciales) no existen, se debe crear el índice completo:
 CREATE INDEX idx_remember_tokens_usuario ON t_remember_tokens(id_usuario);
+
+-- Tabla de sesión activa (una sola sesión por cuenta).
+CREATE TABLE IF NOT EXISTS t_sesiones (
+    id_sesion     INT AUTO_INCREMENT,
+    id_usuario    VARCHAR(20) NOT NULL UNIQUE,
+    session_token CHAR(64) NOT NULL,
+    usr_insert    VARCHAR(255),
+    fec_insert    DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    usr_update    VARCHAR(255),
+    fec_update    DATETIME,
+    usr_delete    VARCHAR(255),
+    fec_delete    DATETIME,
+    PRIMARY KEY (id_sesion),
+    FOREIGN KEY (id_usuario) REFERENCES t_usuarios(id_usuario)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 -- Tabla de control de códigos de acceso al registro de cuentas
 CREATE TABLE IF NOT EXISTS t_codigos_registro (

@@ -16,8 +16,9 @@ Options -Indexes
     RewriteRule ^logs(/|$)   - [F,L]
     RewriteRule ^config(/|$) - [F,L]
 
-    # Si entran a la raíz (ejemplo: ip_vps/), sirve templates/index.html
-    RewriteRule ^$ templates/index.html [L]
+    # Si entran a la raíz (ejemplo: ip_vps/), decide según la sesión:
+    # index.php redirige al dashboard si hay sesión activa o muestra la landing.
+    RewriteRule ^$ index.php [L]
 
     # Si solicitan un archivo que no existe directamente en la raíz, busca dentro de templates/
     RewriteCond %{REQUEST_FILENAME} !-f

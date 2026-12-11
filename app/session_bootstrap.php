@@ -11,6 +11,12 @@ declare(strict_types=1);
  *   require_once __DIR__ . '/session_bootstrap.php';
  */
 
+// Tiempo máximo de inactividad antes de cerrar la sesión (segundos).
+// Debe mantenerse en sincronía con session.gc_maxlifetime, configurado abajo.
+if (!defined('SESSION_INACTIVITY_TIMEOUT_SECONDS')) {
+    define('SESSION_INACTIVITY_TIMEOUT_SECONDS', 10 * 60);
+}
+
 if (session_status() === PHP_SESSION_ACTIVE) {
     return;
 }
@@ -30,7 +36,7 @@ ini_set('session.cookie_lifetime', '0');
 ini_set('session.cookie_path', '/');
 ini_set('session.cookie_domain', '');
 
-// Vida máxima de la sesión en el servidor: 30 minutos de inactividad.
-ini_set('session.gc_maxlifetime', '1800');
+// Vida máxima de la sesión en el servidor: 10 minutos de inactividad.
+ini_set('session.gc_maxlifetime', (string) SESSION_INACTIVITY_TIMEOUT_SECONDS);
 
 session_start();

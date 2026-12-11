@@ -124,6 +124,7 @@ DELETE FROM t_vacaciones_ajustes      WHERE id_empleado = @uid;
 DELETE FROM t_sst_buzon_quejas        WHERE id_usuario = @uid;
 DELETE FROM t_comunicados_vistos      WHERE id_usuario = @uid;
 DELETE FROM t_remember_tokens         WHERE id_usuario = @uid;
+DELETE FROM t_sesiones                WHERE id_usuario = @uid;
 DELETE FROM t_recuperacion_contrasena  WHERE id_usuario = @uid;
 DELETE FROM t_intentos_correo         WHERE id_usuario = @uid;
 DELETE FROM t_intentos_subida         WHERE id_usuario = @uid;

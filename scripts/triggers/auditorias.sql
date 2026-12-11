@@ -477,6 +477,23 @@ BEGIN
     SET NEW.fec_update = CURRENT_TIMESTAMP;
 END//
 
+-- t_sesiones
+CREATE OR REPLACE TRIGGER tri_audit_sesiones_ins
+BEFORE INSERT ON t_sesiones
+FOR EACH ROW
+BEGIN
+    SET NEW.usr_insert = fun_audit_actor();
+    SET NEW.fec_insert = CURRENT_TIMESTAMP;
+END//
+
+CREATE OR REPLACE TRIGGER tri_audit_sesiones_upd
+BEFORE UPDATE ON t_sesiones
+FOR EACH ROW
+BEGIN
+    SET NEW.usr_update = fun_audit_actor();
+    SET NEW.fec_update = CURRENT_TIMESTAMP;
+END//
+
 -- t_registros_pendientes
 CREATE OR REPLACE TRIGGER tri_audit_registros_pendientes_ins
 BEFORE INSERT ON t_registros_pendientes

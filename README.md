@@ -76,7 +76,7 @@ Monolito organizado por responsabilidad:
 ### Flujo de una petición protegida
 
 ```
-navegador → auth_guard.php   (sesión, user-agent, inactividad, CSRF)
+navegador → auth_guard.php   (sesión, user-agent, inactividad, sesión única, CSRF)
           → src_guard.php    (permiso por módulo/acción: crear/actualizar/eliminar/restaurar)
           → endpoint app/ o src/<dominio>/*.php
           → función almacenada (auditoría y soft delete vía triggers)
@@ -88,7 +88,8 @@ La lógica transaccional **no** se reimplementa en PHP cuando existe una funció
 
 ## Modelo de seguridad
 
-- **Autenticación:** [`app/auth_guard.php`](app/auth_guard.php) valida sesión, huella de `User-Agent`, inactividad y token CSRF; carga permisos en `$_SESSION['permisos']`.
+- **Autenticación:** [`app/auth_guard.php`](app/auth_guard.php) valida sesión, huella de `User-Agent`, inactividad (10 minutos) y token CSRF; carga permisos en `$_SESSION['permisos']`.
+- **Sesión única:** [`app/helpers/SessionManager.php`](app/helpers/SessionManager.php) registra en `t_sesiones` el token de la sesión activa; iniciar sesión con la misma cuenta en otro navegador invalida la sesión anterior.
 - **Autorización:** [`app/src_guard.php`](app/src_guard.php) valida el acceso a un módulo y a una acción concreta (`crear`, `actualizar`, `eliminar`, `restaurar`). Cada endpoint de `src/` declara `$moduleId` y `$requiredAction`.
 - **CSRF:** [`app/csrf_guard.php`](app/csrf_guard.php). Todo formulario POST debe incluir `<?php echo csrf_input(); ?>` y todo endpoint POST debe llamar `csrf_validate()` antes de mutar. El token se valida con `hash_equals` y se regenera tras el login.
 - **RBAC:** permisos indexados por `id_modulo` en `$_SESSION['permisos']`, con claves `permiso_crear`, `permiso_actualizar`, `permiso_eliminar`, `permiso_restaurar`.
