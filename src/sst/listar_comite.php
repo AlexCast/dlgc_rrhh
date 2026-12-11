@@ -14,7 +14,6 @@ $miembros = $sentencia->fetchAll(PDO::FETCH_OBJ);
 $sentencia->closeCursor();
 
 $activos = array_filter($miembros, fn($m) => empty($m->fec_delete));
-$eliminados = array_filter($miembros, fn($m) => !empty($m->fec_delete));
 
 $csrfToken = htmlspecialchars(csrf_get_token(), ENT_QUOTES, 'UTF-8');
 
@@ -82,40 +81,6 @@ render_alert_banner();
             </div>
         <?php endif; ?>
     </section>
-
-    <?php if (!empty($eliminados) && has_module_permission(26, 'restaurar')): ?>
-    <section class="data-card" style="margin-top: 2rem;">
-        <h2 class="card-title">Miembros eliminados</h2>
-        <div class="table-responsive">
-            <table class="table">
-                <thead>
-                    <tr>
-                        <th>Nombre</th>
-                        <th>Cargo</th>
-                        <th>Comité</th>
-                        <th>Acciones</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <?php foreach ($eliminados as $m): ?>
-                        <tr>
-                            <td><?php echo htmlspecialchars($m->nombre_completo); ?></td>
-                            <td><?php echo htmlspecialchars($m->cargo); ?></td>
-                            <td><?php echo htmlspecialchars($m->tipo_comite); ?></td>
-                            <td>
-                                <form action="restore_comite.php" method="POST" style="display:inline;">
-                                    <?php echo csrf_input(); ?>
-                                    <input type="hidden" name="id_miembro" value="<?php echo (int) $m->id_miembro; ?>">
-                                    <button type="submit" class="btn btn-sm btn-success">Restaurar</button>
-                                </form>
-                            </td>
-                        </tr>
-                    <?php endforeach; ?>
-                </tbody>
-            </table>
-        </div>
-    </section>
-    <?php endif; ?>
 </main>
 
 <?php $exportarModulo = 'comite'; include __DIR__ . '/../../templates/partials/exportar_src_modal.php'; ?>

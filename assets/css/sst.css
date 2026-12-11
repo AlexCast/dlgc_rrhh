@@ -1191,3 +1191,103 @@ body.dark-theme .sst-queja-card--admin {
         grid-template-columns: 1fr;
     }
 }
+
+/* =========================================
+   Tarjetas de listado y encabezado de las
+   vistas de administración SST
+   ========================================= */
+.data-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    padding: 1.25rem;
+    box-shadow: 0 4px 14px rgba(13, 19, 15, 0.05);
+}
+
+.data-card + .data-card {
+    margin-top: 1.25rem;
+}
+
+.data-card .card-title {
+    margin-top: 0;
+    margin-bottom: 0.9rem;
+    color: var(--text-main);
+}
+
+.comunicados-admin-header {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.75rem 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.comunicados-admin-title {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.comunicados-admin-title h1 {
+    margin: 0 0 0.3rem;
+    font-size: 1.45rem;
+    line-height: 1.2;
+    color: var(--text-main);
+}
+
+.comunicados-admin-subtitle {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    line-height: 1.5;
+}
+
+@media (max-width: 768px) {
+    .comunicados-admin-header {
+        align-items: flex-start;
+        gap: 0.85rem;
+    }
+
+    .sst-card-actions {
+        gap: 0.85rem;
+        padding: 0.9rem;
+    }
+
+    .sst-action-panel {
+        padding: 0.85rem;
+    }
+
+    .sst-action-panel-title {
+        font-size: 0.74rem;
+        margin-bottom: 0.75rem;
+        line-height: 1.35;
+    }
+
+    .sst-action-panel .sst-admin-row {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0.7rem;
+    }
+
+    .sst-action-panel .sst-admin-field {
+        flex: 1 1 auto;
+        width: 100%;
+        min-width: 0;
+    }
+
+    .sst-action-panel .sst-admin-field-actions {
+        align-self: stretch;
+    }
+
+    .sst-action-panel .sst-admin-field-actions .btn {
+        width: 100%;
+        justify-content: center;
+        padding: 0.65rem 0.9rem;
+        font-size: 0.88rem;
+    }
+
+    .sst-action-panel .form-select,
+    .sst-action-panel .form-control {
+        font-size: 0.95rem;
+        padding: 0.6rem 0.75rem;
+    }
+}

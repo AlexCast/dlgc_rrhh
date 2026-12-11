@@ -17,6 +17,7 @@ BEGIN
         m.fec_delete
     FROM t_sst_comite_miembros m
     WHERE (wtipo_comite IS NULL OR TRIM(wtipo_comite) = '' OR m.tipo_comite = UPPER(TRIM(wtipo_comite)))
+      AND m.fec_delete IS NULL
     ORDER BY m.tipo_comite, m.orden_visualizacion, m.nombre_completo;
 END //
 

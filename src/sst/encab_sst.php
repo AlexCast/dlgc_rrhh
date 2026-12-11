@@ -54,14 +54,6 @@
                         <span class="nav-text">Buzón</span>
                     </a>
                 </div>
-                <?php if (has_module_permission(26, 'crear')): ?>
-                <div class="nav-item">
-                    <a href="forma_comite.php" class="nav-link" aria-label="Agregar miembro">
-                        <i class="fas fa-plus" aria-hidden="true"></i>
-                        <span class="nav-text">Agregar</span>
-                    </a>
-                </div>
-                <?php endif; ?>
                 <div class="nav-item">
                     <a href="<?php echo get_dashboard_url(); ?>" class="nav-link" aria-label="Volver">
                         <i class="fas fa-arrow-left" aria-hidden="true"></i>
