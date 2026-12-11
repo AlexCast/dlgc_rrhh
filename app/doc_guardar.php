@@ -21,6 +21,7 @@ require_once __DIR__ . '/helpers/FileStorage/StorageFactory.php';
 require_once __DIR__ . '/helpers/FileCompressor.php';
 require_once __DIR__ . '/helpers/TurnstileHelper.php';
 require_once __DIR__ . '/helpers/UploadConcurrencyGuard.php';
+require_once __DIR__ . '/helpers/GestorArchivoNotifier.php';
 
 header('Content-Type: application/json; charset=utf-8');
 
@@ -247,6 +248,12 @@ try {
 
     error_log('Error en doc_guardar: ' . $e->getMessage());
     responderDocGuardarJson(false, $e instanceof RuntimeException ? $e->getMessage() : 'Ocurrió un error al registrar el documento.', 400);
+}
+
+if (isset($fila['id_documento'])) {
+    GestorArchivoNotifier::notificarPendiente($conexion, (int) $fila['id_documento'], $storageKey, $idUsuario);
+} else {
+    error_log('doc_guardar: documento creado sin id_documento; se omitió el aviso a aprobadores.');
 }
 
 responderDocGuardarJson(true, 'Documento registrado correctamente y enviado a aprobación.');

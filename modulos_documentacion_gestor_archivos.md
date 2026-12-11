@@ -12,7 +12,7 @@ Documentación técnica de los módulos **Documentación (ID 31)** y **Gestor de
 | Operaciones permitidas | **Solo VER e INSERTAR** (no existen edición ni eliminación) | VER / CREAR / ACTUALIZAR / ELIMINAR / RESTAURAR |
 | Función | Registro documental del empleado (contrato, certificados, etc.) | Creación de registros iniciales para empleados autorizados y control de archivos **Vigentes** + **Históricos** |
 | Vistas | `templates/documentacion.php` | `templates/gestor_archivos.php` |
-| Backend | `app/doc_guardar.php`, `app/doc_listar.php` | `app/gestor_listar.php`, `app/gestor_pendientes.php`, `app/gestor_historial.php`, `app/gestor_subir.php`, `app/gestor_aprobar.php`, `app/gestor_rechazar.php`, `app/gestor_descargar.php` |
+| Backend | `app/doc_guardar.php`, `app/doc_listar.php` | `app/gestor_listar.php`, `app/gestor_pendientes.php`, `app/gestor_historial.php`, `app/gestor_subir.php`, `app/gestor_aprobar.php`, `app/gestor_rechazar.php`, `app/gestor_descargar.php`, `app/helpers/GestorArchivoNotifier.php` |
 | Frontend | `assets/js/documentacion.js`, `assets/css/documentacion.css` | `assets/js/gestor_archivos.js`, `assets/css/gestor_archivos.css` |
 
 Regla central del Gestor: subir una nueva versión **nunca sobrescribe** el registro anterior. Cada subida inserta una fila nueva en `t_documentos_versiones`; la versión vigente queda marcada con `es_actual = 1` y las anteriores pasan automáticamente al histórico.
@@ -166,6 +166,12 @@ POST /app/doc_guardar.php             (Gestor: FormData incluye id_usuario_desti
 GET /app/gestor_historial.php?id_documento=5
   → { success: true, versions: [ { v2, es_actual: "1" }, { v1, es_actual: "0" }, … ] }
 ```
+
+### Avisos automáticos por correo
+
+- Al registrar un documento inicial o una nueva versión pendiente, se notifica a los usuarios activos con correo verificado y permiso `actualizar` del módulo 30 (por rol o asignación directa).
+- Al aprobar o rechazar una versión, se envía la resolución al correo verificado del empleado propietario; el rechazo incluye el motivo.
+- Se utiliza el servicio multi-proveedor de `app/helpers/Mailer.php`. Un fallo de correo queda registrado en el log y no revierte ni convierte en error la operación del documento.
 
 ---
 

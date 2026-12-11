@@ -6,6 +6,7 @@ require_once __DIR__ . '/conexion.php';
 require_once __DIR__ . '/auth_guard.php';
 require_once __DIR__ . '/helpers/InputSanitizer.php';
 require_once __DIR__ . '/helpers/FileStorage/StorageFactory.php';
+require_once __DIR__ . '/helpers/GestorArchivoNotifier.php';
 
 header('Content-Type: application/json; charset=utf-8');
 
@@ -60,6 +61,8 @@ try {
     if (stripos($resultado, 'correctamente') === false) {
         responderGestorRechazarJson(false, $resultado, 409);
     }
+
+    GestorArchivoNotifier::notificarResolucion($conexion, $idVersion, 'RECHAZADO', $idRevisor, $motivo);
 
     $proveedor = strtoupper((string) ($version['proveedor'] ?? 'LOCAL'));
     $storageKey = (string) ($version['storage_key'] ?? '');

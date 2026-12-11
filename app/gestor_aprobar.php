@@ -5,6 +5,7 @@ require_once __DIR__ . '/session_bootstrap.php';
 require_once __DIR__ . '/conexion.php';
 require_once __DIR__ . '/auth_guard.php';
 require_once __DIR__ . '/helpers/InputSanitizer.php';
+require_once __DIR__ . '/helpers/GestorArchivoNotifier.php';
 
 header('Content-Type: application/json; charset=utf-8');
 
@@ -40,6 +41,9 @@ try {
     $sentencia->closeCursor();
 
     $ok = stripos($resultado, 'correctamente') !== false;
+    if ($ok) {
+        GestorArchivoNotifier::notificarResolucion($conexion, $idVersion, 'APROBADO', $idAprobador);
+    }
     responderGestorAprobarJson($ok, $resultado, $ok ? 200 : 409);
 } catch (PDOException $e) {
     error_log('Error en gestor_aprobar: ' . $e->getMessage());

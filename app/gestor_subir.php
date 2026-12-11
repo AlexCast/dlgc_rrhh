@@ -21,6 +21,7 @@ require_once __DIR__ . '/auth_guard.php';
 require_once __DIR__ . '/helpers/InputSanitizer.php';
 require_once __DIR__ . '/helpers/TurnstileHelper.php';
 require_once __DIR__ . '/helpers/UploadConcurrencyGuard.php';
+require_once __DIR__ . '/helpers/GestorArchivoNotifier.php';
 
 header('Content-Type: application/json; charset=utf-8');
 
@@ -249,6 +250,7 @@ try {
         responderGestorSubirJson(false, $resultado, 400);
     }
 
+    GestorArchivoNotifier::notificarPendiente($conexion, $idDocumento, $storageKey, $idUsuario);
     responderGestorSubirJson(true, $resultado);
 } catch (PDOException $e) {
     if ($storage !== null) {
