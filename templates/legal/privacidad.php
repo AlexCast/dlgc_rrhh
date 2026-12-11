@@ -6,7 +6,7 @@ require_once __DIR__ . '/../partials/legal_header.php';
 <main class="legal-main">
     <article class="legal-container">
         <h1 class="legal-title">Política de Privacidad</h1>
-        <span class="legal-updated">Última actualización: 10 de agosto de 2026</span>
+        <span class="legal-updated">Última actualización: 11 de diciembre de 2026</span>
 
         <section class="legal-section">
             <h2>1. Responsable del tratamiento</h2>
@@ -21,25 +21,29 @@ require_once __DIR__ . '/../partials/legal_header.php';
             </p>
             <p>
                 <strong>Correo de contacto:</strong>
-                <a href="mailto:recursoshumanosdlgc@gmail.com">recursoshumanosdlgc@gmail.com</a>.
+                <a href="mailto:softwarelagrancacharreria@gmail.com">softwarelagrancacharreria@gmail.com</a>.
             </p>
         </section>
 
         <section class="legal-section">
             <h2>2. Datos personales que tratamos</h2>
-            <p>Tratamos los datos personales necesarios para la gestión de recursos humanos, tales como:</p>
+            <p>Según el trámite y los permisos del usuario, podemos tratar:</p>
             <ul>
                 <li>Nombres y apellidos, tipo y número de documento de identidad.</li>
                 <li>Correo electrónico personal y corporativo, teléfono de contacto.</li>
                 <li>Dirección de residencia y datos de contacto de familiares o beneficiarios.</li>
-                <li>Información laboral: cargo, área, contrato, jefe inmediato, afiliaciones.</li>
+                <li>Información laboral y administrativa: cargo, área, contrato, jefe inmediato, afiliaciones, datos de nómina y salario.</li>
                 <li>Documentos soporte de afiliaciones (EPS, ARL, fondo de pensiones, caja de compensación).</li>
-                <li>Solicitudes de permisos, vacaciones e incapacidades, incluyendo evidencias de soporte.</li>
-                <li>Quejas, sugerencias o reportes relacionados con el programa de Seguridad y Salud en el Trabajo (SST).</li>
+                <li>Datos de perfil, como fecha de nacimiento, estado civil y fotografía, cuando se suministren.</li>
+                <li>Solicitudes de permisos, vacaciones e incapacidades, y sus evidencias de soporte.</li>
+                <li>Quejas, sugerencias, reportes y evidencias del programa de Seguridad y Salud en el Trabajo (SST).</li>
+                <li>Datos técnicos necesarios para autenticación, seguridad y auditoría, como identificadores de sesión, registros de actividad y datos de conexión incluidos en registros del servidor.</li>
             </ul>
             <p>
-                <strong>No solicitamos ni almacenamos historias clínicas completas.</strong> Únicamente recibimos la
-                evidencia mínima requerida para el trámite correspondiente, como la constancia de la cita médica.
+                Los datos relativos a la salud son sensibles. No se deben cargar historias clínicas completas si no
+                son necesarias para el trámite; las evidencias deben limitarse a la información estrictamente
+                requerida. Cuando se soliciten datos sensibles, se informará su carácter y finalidad, y la respuesta
+                será facultativa salvo que exista una excepción legal aplicable.
             </p>
         </section>
 
@@ -50,102 +54,111 @@ require_once __DIR__ . '/../partials/legal_header.php';
                 <li>Gestionar la activación de cuentas, autenticación y recuperación de acceso al portal.</li>
                 <li>Administrar solicitudes de permisos, vacaciones e incapacidades.</li>
                 <li>Notificar al jefe inmediato y al área de Recursos Humanos sobre solicitudes pendientes.</li>
-                <li>Gestionar comunicados internos y consulta de información corporativa.</li>
+                <li>Gestionar información de empleados, contratos, afiliaciones, nómina, comunicados y documentos laborales.</li>
                 <li>Atender quejas y sugerencias del programa SST.</li>
-                <li>Cumplir con obligaciones legales y laborales.</li>
+                <li>Autenticar usuarios, prevenir accesos no autorizados, mantener la seguridad, atender solicitudes y cumplir obligaciones legales laborales, contables y administrativas.</li>
             </ul>
         </section>
 
         <section class="legal-section">
             <h2>4. Base legal</h2>
             <p>
-                El tratamiento de datos personales se realiza con fundamento en el artículo 10 de la Ley 1581 de 2012,
-                correspondiente al <strong>deber legal del empleador</strong> y a la <strong>relación laboral</strong>
-                existente con el colaborador. En el caso de datos sensibles (salud, afiliaciones), se aplican las
-                excepciones previstas en el artículo 13 de la Ley 1581 de 2012 y el numeral 7 del artículo 6 del
-                Decreto 1377 de 2013.
+                El tratamiento se rige por la Ley 1581 de 2012 y su reglamentación, compilada principalmente en el
+                Decreto 1074 de 2015. La relación laboral y las obligaciones legales determinan algunas finalidades,
+                pero no constituyen por sí solas una excepción general a la autorización. Cuando la ley lo exige,
+                se obtiene autorización previa e informada. El tratamiento de datos sensibles se limita a los casos
+                permitidos por la ley y requiere las garantías y autorizaciones que correspondan; no se condicionará
+                un trámite a entregar datos sensibles cuando la respuesta deba ser facultativa.
             </p>
         </section>
 
         <section class="legal-section">
             <h2>5. Almacenamiento y seguridad</h2>
             <p>
-                La información se almacena en servidores propios y en infraestructura de almacenamiento en la nube
-                <strong>Cloudflare R2</strong>, ubicada fuera de Colombia. Los documentos laborales, contratos,
-                afiliaciones y evidencias de soporte se guardan de forma cifrada y con controles de acceso estrictos.
+                Los datos se almacenan en la base de datos del portal y los archivos se conservan en almacenamiento
+                local o en el servicio privado Cloudflare R2, según la configuración activa. El portal utiliza
+                controles de acceso y entrega de archivos autenticada. La empresa debe verificar que la configuración
+                de producción, las condiciones de sus proveedores y las medidas contractuales y de seguridad
+                aplicables correspondan a estas finalidades.
             </p>
             <p>
-                Implementamos medidas técnicas y administrativas para proteger la información, incluyendo:
-                autenticación segura, tokens CSRF, cookies HttpOnly y SameSite, control de permisos por módulo,
-                auditoría mediante triggers de base de datos y expiración de sesiones por inactividad.
+                Entre las medidas del portal se encuentran autenticación, permisos por rol y módulo, tokens CSRF,
+                cookies de sesión con atributos de seguridad, registros de auditoría y expiración de sesiones por
+                inactividad. Ninguna medida elimina por completo los riesgos inherentes a los servicios digitales.
             </p>
         </section>
 
         <section class="legal-section">
             <h2>6. Comunicaciones por correo electrónico</h2>
             <p>
-                El portal envía correos electrónicos transaccionales para: verificación de cuenta, recuperación de
-                contraseña, notificaciones de solicitudes de permisos, notificaciones SST y alertas de aprobación o
-                rechazo. Estos correos son necesarios para el funcionamiento del servicio y se envían únicamente a
-                las direcciones registradas por el propio usuario o por el área de Recursos Humanos.
+                El portal puede enviar correos transaccionales para verificación de cuenta, recuperación de
+                contraseña y notificaciones de trámites. Según la configuración, el envío puede utilizar Brevo,
+                Resend o MailerSend. Estos proveedores reciben los datos necesarios para entregar el mensaje,
+                incluidos el destinatario y su contenido.
             </p>
         </section>
 
         <section class="legal-section">
             <h2>7. Compartir datos con terceros</h2>
             <p>
-                <strong>No compartimos datos personales con terceros</strong> para fines ajenos a la gestión interna
-                de Recursos Humanos. La información ingresada por los empleados se utiliza exclusivamente dentro de
-                Distribuciones La Gran Cacharrería.
+                Para operar el portal, algunos datos pueden ser comunicados a proveedores que prestan servicios
+                tecnológicos por cuenta de la empresa: Cloudflare (almacenamiento R2 y verificación anti-bot
+                Turnstile, cuando estén habilitados) y los proveedores de correo indicados anteriormente. Solo
+                deben tratar la información necesaria para prestar esos servicios y conforme a las instrucciones y
+                garantías aplicables. No se venden datos personales ni se autorizan usos ajenos a las finalidades
+                informadas. Cuando corresponda, la empresa debe cumplir las reglas sobre transmisión o transferencia
+                internacional de datos.
             </p>
         </section>
 
         <section class="legal-section">
             <h2>8. Uso de cookies</h2>
             <p>
-                Utilizamos cookies técnicas necesarias para la autenticación y seguridad del portal. Con su
-                consentimiento, también empleamos una cookie funcional para recordar la sesión durante 30 días.
-                Puede gestionar su preferencia en cualquier momento desde el banner de cookies del login.
+                El portal utiliza cookies de sesión y seguridad necesarias para iniciar sesión y proteger formularios.
+                En la pantalla de acceso se puede aceptar o rechazar la opción «Recordarme»: si se acepta y se activa
+                esa opción, se almacena una cookie funcional que puede mantener la sesión hasta 30 días. La elección
+                se guarda en el navegador; el portal no usa cookies de analítica o publicidad según la implementación
+                revisada.
             </p>
         </section>
 
         <section class="legal-section">
             <h2>9. Uso de inteligencia artificial</h2>
             <p>
-                Este portal fue desarrollado asistido por herramientas de inteligencia artificial como apoyo en la
-                escritura de código. <strong>La IA no toma decisiones automatizadas sobre los colaboradores</strong>,
-                ni procesa, almacena ni utiliza datos personales de los usuarios en producción. Todas las decisiones
-                que afectan derechos laborales (aprobación de permisos, vacaciones, incapacidades, entre otras) son
-                revisadas y validadas por personal humano autorizado.
+                El proyecto fue desarrollado con asistencia de herramientas de inteligencia artificial, como apoyo
+                en tareas de programación. En la versión revisada, el portal no ofrece funciones de inteligencia
+                artificial para evaluar colaboradores ni decidir solicitudes. Las decisiones sobre trámites laborales
+                corresponden al personal autorizado. La asistencia de IA en el desarrollo no sustituye la revisión
+                humana ni modifica las responsabilidades de la empresa como responsable del tratamiento.
             </p>
         </section>
 
         <section class="legal-section">
             <h2>10. Derechos de los titulares</h2>
             <p>
-                Como titular de sus datos personales, usted puede ejercer los siguientes derechos:
+                Conforme a la Ley 1581 de 2012, usted puede conocer, actualizar y rectificar sus datos; solicitar
+                prueba de la autorización cuando sea exigible; conocer el uso dado a sus datos; presentar consultas
+                o reclamos; solicitar la supresión o revocar la autorización cuando sea procedente, y acudir ante la
+                Superintendencia de Industria y Comercio una vez agotado el trámite ante el responsable.
             </p>
-            <ul>
-                <li>Acceder a sus datos personales.</li>
-                <li>Solicitar la rectificación de datos inexactos.</li>
-                <li>Solicitar la supresión cuando ya no sean necesarios.</li>
-                <li>Oponerse al tratamiento para fines específicos.</li>
-                <li>Revocar la autorización cuando sea procedente.</li>
-            </ul>
             <p>
-                Para ejercer estos derechos, envíe su solicitud al correo
+                Envíe la solicitud a
                 <a href="mailto:recursoshumanosdlgc@gmail.com">recursoshumanosdlgc@gmail.com</a>, indicando su
-                nombre completo, número de documento y el derecho que desea ejercer.
+                nombre e identificación, el derecho que ejerce, los hechos y los datos de contacto para responder.
+                Las consultas se atenderán dentro de diez (10) días hábiles, prorrogables hasta por cinco (5) días
+                hábiles adicionales. Los reclamos se atenderán dentro de quince (15) días hábiles, prorrogables hasta
+                por ocho (8) días hábiles adicionales, conforme a la ley. Si la solicitud está incompleta o no puede
+                resolverse en el plazo inicial, se aplicará el procedimiento legal correspondiente.
             </p>
         </section>
 
         <section class="legal-section">
             <h2>11. Vigencia y conservación</h2>
             <p>
-                Los datos personales se conservarán durante el tiempo necesario para cumplir con la finalidad para
-                la que fueron recolectados y para atender obligaciones legales o contractuales. En el caso de
-                ex empleados, la información se conservará durante el plazo establecido en la normativa laboral y
-                tributaria vigente en Colombia.
+                Los datos se conservarán durante el tiempo necesario para las finalidades informadas y los plazos
+                legales de conservación laboral, contable, tributaria y de archivo que resulten aplicables. Al
+                finalizar esos plazos, se suprimirán o se anonimizarán cuando sea procedente, salvo que deban
+                conservarse por una obligación legal o para atender reclamaciones.
             </p>
         </section>
 
@@ -162,8 +175,7 @@ require_once __DIR__ . '/../partials/legal_header.php';
 <footer class="legal-footer">
     <div class="legal-footer__inner">
         <?php require_once __DIR__ . '/../partials/legal_footer_links.php'; ?>
-        <p class="legal-footer__copy">© <?php echo date('Y'); ?> Distribuciones La Gran Cacharrería. Todos los derechos reservados.</p>
-        <p class="legal-footer__ia-note">Desarrollo asistido por herramientas de inteligencia artificial.</p>
+        <p class="legal-footer__copy">© 2026 - <?php echo date('Y'); ?> Distribuciones La Gran Cacharrería. Todos los derechos reservados.</p>
     </div>
 </footer>
 

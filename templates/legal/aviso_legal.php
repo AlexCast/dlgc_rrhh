@@ -6,7 +6,7 @@ require_once __DIR__ . '/../partials/legal_header.php';
 <main class="legal-main">
     <article class="legal-container">
         <h1 class="legal-title">Aviso Legal</h1>
-        <span class="legal-updated">Última actualización: 10 de agosto de 2026</span>
+        <span class="legal-updated">Última actualización: 11 de diciembre de 2026</span>
 
         <section class="legal-section">
             <h2>1. Identificación del responsable</h2>
@@ -20,7 +20,7 @@ require_once __DIR__ . '/../partials/legal_header.php';
                 Bodega 10, Floridablanca, Colombia.
             </p>
             <p>
-                <strong>Correo electrónico:</strong> <a href="mailto:recursoshumanosdlgc@gmail.com">recursoshumanosdlgc@gmail.com</a>.
+                <strong>Correo electrónico:</strong> <a href="mailto:softwarelagrancacharreria@gmail.com">softwarelagrancacharreria@gmail.com</a>.
             </p>
         </section>
 
@@ -70,7 +70,18 @@ require_once __DIR__ . '/../partials/legal_header.php';
             <h2>6. Legislación aplicable</h2>
             <p>
                 El presente aviso legal se rige por las leyes de la República de Colombia, en especial por la
-                Ley 1581 de 2012, el Decreto 1377 de 2013, la Ley 527 de 1999 y demás disposiciones complementarias.
+                Ley 1581 de 2012 y su reglamentación sobre datos personales, la Ley 527 de 1999 y demás disposiciones
+                que resulten aplicables.
+            </p>
+        </section>
+
+        <section class="legal-section">
+            <h2>7. Transparencia sobre el uso de inteligencia artificial</h2>
+            <p>
+                Este proyecto fue desarrollado con asistencia de herramientas de inteligencia artificial, utilizadas
+                como apoyo para tareas de programación. El diseño, la revisión, el despliegue y la operación del
+                portal son responsabilidad de las personas a cargo del proyecto. Esta asistencia no convierte a las
+                herramientas de IA en responsables del portal ni en canales de atención para sus usuarios.
             </p>
         </section>
     </article>
@@ -79,8 +90,7 @@ require_once __DIR__ . '/../partials/legal_header.php';
 <footer class="legal-footer">
     <div class="legal-footer__inner">
         <?php require_once __DIR__ . '/../partials/legal_footer_links.php'; ?>
-        <p class="legal-footer__copy">© <?php echo date('Y'); ?> Distribuciones La Gran Cacharrería. Todos los derechos reservados.</p>
-        <p class="legal-footer__ia-note">Desarrollo asistido por herramientas de inteligencia artificial.</p>
+        <p class="legal-footer__copy">© 2026 - <?php echo date('Y'); ?> Distribuciones La Gran Cacharrería. Todos los derechos reservados.</p>
     </div>
 </footer>
 

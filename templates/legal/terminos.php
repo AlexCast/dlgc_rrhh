@@ -6,7 +6,7 @@ require_once __DIR__ . '/../partials/legal_header.php';
 <main class="legal-main">
     <article class="legal-container">
         <h1 class="legal-title">Términos y Condiciones de Uso</h1>
-        <span class="legal-updated">Última actualización: 10 de agosto de 2026</span>
+        <span class="legal-updated">Última actualización: 11 de diciembre de 2026</span>
 
         <section class="legal-section">
             <h2>1. Aceptación de los términos</h2>
@@ -84,8 +84,9 @@ require_once __DIR__ . '/../partials/legal_header.php';
         <section class="legal-section">
             <h2>8. Propiedad intelectual</h2>
             <p>
-                El software, diseño, logotipos y contenidos del portal son propiedad de Distribuciones La Gran
-                Cacharrería. El usuario no adquiere ningún derecho sobre ellos por el mero uso del servicio.
+                Los elementos del portal titularidad de Distribuciones La Gran Cacharrería están protegidos por las
+                normas aplicables. Los componentes, marcas y contenidos de terceros se rigen por sus respectivas
+                licencias y derechos. El usuario no adquiere derechos sobre estos elementos por el mero uso del servicio.
             </p>
         </section>
 
@@ -110,7 +111,7 @@ require_once __DIR__ . '/../partials/legal_header.php';
             <h2>11. Contacto</h2>
             <p>
                 Para cualquier inquietud sobre el uso del portal, puede escribir a
-                <a href="mailto:recursoshumanosdlgc@gmail.com">recursoshumanosdlgc@gmail.com</a>.
+                <a href="mailto:softwarelagrancacharreria@gmail.com">softwarelagrancacharreria@gmail.com</a>.
             </p>
         </section>
     </article>
@@ -119,8 +120,7 @@ require_once __DIR__ . '/../partials/legal_header.php';
 <footer class="legal-footer">
     <div class="legal-footer__inner">
         <?php require_once __DIR__ . '/../partials/legal_footer_links.php'; ?>
-        <p class="legal-footer__copy">© <?php echo date('Y'); ?> Distribuciones La Gran Cacharrería. Todos los derechos reservados.</p>
-        <p class="legal-footer__ia-note">Desarrollo asistido por herramientas de inteligencia artificial.</p>
+        <p class="legal-footer__copy">© 2026 - <?php echo date('Y'); ?> Distribuciones La Gran Cacharrería. Todos los derechos reservados.</p>
     </div>
 </footer>
 

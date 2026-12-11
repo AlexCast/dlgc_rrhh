@@ -278,7 +278,6 @@ $registerData = $_SESSION['register_form_data'] ?? [];
                 <a href="/templates/legal/privacidad.php">Privacidad</a>
                 <a href="/templates/legal/terminos.php">Términos</a>
             </nav>
-            <p class="landing-footer__ia-note">Desarrollo asistido por herramientas de inteligencia artificial.</p>
         </div>
     </footer>
 
