@@ -6,10 +6,27 @@
         const btnNuevo = document.getElementById('doc-btn-nuevo');
         const btnCerrar = document.getElementById('doc-modal-cerrar');
         const btnCancelar = document.getElementById('doc-modal-cancelar');
+        const btnGuardar = document.getElementById('doc-btn-guardar');
         const form = document.getElementById('doc-form');
         const alertas = document.getElementById('doc-alertas');
+        const alertasModal = document.getElementById('doc-modal-alertas');
+        const carga = document.getElementById('doc-carga');
+        const cargaPanel = carga ? carga.querySelector('.doc-carga-panel') : null;
+        const cargaTitulo = document.getElementById('doc-carga-titulo');
+        const cargaMensaje = document.getElementById('doc-carga-mensaje');
+        const cargaArchivo = document.getElementById('doc-carga-archivo');
+        const cargaEstado = document.getElementById('doc-carga-estado');
+        const cargaPorcentaje = document.getElementById('doc-carga-porcentaje');
+        const cargaProgreso = document.getElementById('doc-carga-progreso');
+        const cargaBarra = document.getElementById('doc-carga-progreso-barra');
+        const cargaSpinner = carga ? carga.querySelector('.doc-carga-spinner') : null;
+        const cargaCheck = document.getElementById('doc-carga-check');
+        const dashboard = document.querySelector('.dashboard-container');
 
         const csrf = document.body.dataset.csrf || '';
+        const duracionMinimaCarga = 650;
+        let subidaEnCurso = false;
+        let inicioCarga = 0;
 
         if (!modal || !btnNuevo || !form) {
             return;
@@ -35,64 +52,218 @@
 
         function abrirModal() {
             form.reset();
+            limpiarAlertasModal();
             modal.hidden = false;
             const titulo = document.getElementById('doc-titulo');
             if (titulo) titulo.focus();
         }
 
         function cerrarModal() {
+            if (subidaEnCurso) return;
             modal.hidden = true;
         }
 
         function mostrarAlerta(mensaje, ok) {
-            if (!alertas) return;
-            alertas.hidden = false;
+            const mostrarEnModal = !modal.hidden && alertasModal;
+            const contenedor = mostrarEnModal ? alertasModal : alertas;
+            if (!contenedor) return;
+            contenedor.hidden = false;
+            contenedor.textContent = '';
             const div = document.createElement('div');
             div.className = 'doc-alerta ' + (ok ? 'doc-alerta-ok' : 'doc-alerta-error');
             div.textContent = mensaje;
-            alertas.appendChild(div);
+            contenedor.appendChild(div);
+            if (mostrarEnModal) return;
             window.setTimeout(() => {
                 div.remove();
-                if (alertas.children.length === 0) alertas.hidden = true;
+                if (contenedor.children.length === 0) contenedor.hidden = true;
             }, 6000);
         }
 
+        function limpiarAlertasModal() {
+            if (!alertasModal) return;
+            alertasModal.textContent = '';
+            alertasModal.hidden = true;
+        }
+
         function guardarDocumento() {
-            const btnGuardar = document.getElementById('doc-btn-guardar');
             const archivoInput = document.getElementById('doc-archivo');
+
+            if (subidaEnCurso) return;
+            limpiarAlertasModal();
+            const campoInvalido = Array.from(form.elements).find((campo) =>
+                typeof campo.checkValidity === 'function' && !campo.checkValidity()
+            );
+            if (campoInvalido) {
+                mostrarAlerta(campoInvalido.validationMessage || 'Revisa los campos obligatorios.', false);
+                campoInvalido.focus();
+                return;
+            }
 
             if (!archivoInput || !archivoInput.files || archivoInput.files.length === 0) {
                 mostrarAlerta('Adjunta el archivo del documento (JPG, PNG, WebP o PDF, máximo 10 MB).', false);
                 return;
             }
 
+            if (archivoInput.files[0].size > 10 * 1024 * 1024) {
+                mostrarAlerta('El archivo supera el tamaño máximo permitido (10 MB).', false);
+                archivoInput.focus();
+                return;
+            }
+
             const datos = new FormData(form);
             if (csrf) datos.set('csrf_token', csrf);
-            if (btnGuardar) btnGuardar.disabled = true;
+            const archivo = archivoInput.files[0];
+            const xhr = new XMLHttpRequest();
 
-            fetch('/app/doc_guardar.php', { method: 'POST', body: datos, credentials: 'same-origin' })
-                .then((r) => r.json().catch(() => ({ success: false, message: 'Respuesta inválida del servidor.' })))
-                .then((data) => {
-                    if (data.success) {
-                        cerrarModal();
-                        mostrarAlerta(data.message || 'Documento registrado correctamente.', true);
-                        cargarLista();
-                    } else {
+            iniciarCarga(archivo);
+            if (btnGuardar) btnGuardar.disabled = true;
+            [btnCerrar, btnCancelar].forEach((btn) => {
+                if (btn) btn.disabled = true;
+            });
+
+            xhr.open('POST', '/app/doc_guardar.php');
+            xhr.withCredentials = true;
+            xhr.upload.addEventListener('progress', (event) => {
+                if (!event.lengthComputable) return;
+                actualizarProgreso(Math.round((event.loaded / event.total) * 100));
+            });
+            xhr.upload.addEventListener('load', mostrarProcesamiento);
+            xhr.addEventListener('load', () => {
+                let data;
+                try {
+                    data = JSON.parse(xhr.responseText);
+                } catch (error) {
+                    esperarCargaMinima(() => {
+                        finalizarCarga();
+                        mostrarAlerta('Respuesta inválida del servidor. Inténtalo de nuevo.', false);
+                    });
+                    return;
+                }
+
+                if (data.success) {
+                    esperarCargaMinima(() => {
+                        mostrarCargaCompletada();
+                        window.setTimeout(() => {
+                            finalizarCarga();
+                            cerrarModal();
+                            mostrarAlerta(data.message || 'Documento registrado correctamente y enviado a aprobación.', true);
+                            btnNuevo.focus();
+                            cargarLista();
+                        }, 900);
+                    });
+                } else {
+                    esperarCargaMinima(() => {
+                        finalizarCarga();
                         mostrarAlerta(data.message || 'No se pudo registrar el documento.', false);
-                        // Token de Turnstile de un solo uso: se reinicia para reintentar.
+                        // El token de Turnstile es de un solo uso; se reinicia para reintentar.
                         if (typeof window.turnstile !== 'undefined' && typeof window.turnstile.reset === 'function') {
                             window.turnstile.reset();
                         }
-                    }
-                })
-                .catch(() => mostrarAlerta('No se pudo conectar con el servidor.', false))
-                .finally(() => {
-                    if (btnGuardar) btnGuardar.disabled = false;
+                        if (btnGuardar) btnGuardar.focus();
+                    });
+                }
+            });
+            xhr.addEventListener('error', () => {
+                esperarCargaMinima(() => {
+                    finalizarCarga();
+                    mostrarAlerta('No se pudo conectar con el servidor. Verifica tu conexión e inténtalo de nuevo.', false);
+                    if (btnGuardar) btnGuardar.focus();
                 });
+            });
+            xhr.addEventListener('abort', () => {
+                esperarCargaMinima(() => {
+                    finalizarCarga();
+                    mostrarAlerta('La subida se interrumpió antes de completarse. Inténtalo de nuevo.', false);
+                    if (btnGuardar) btnGuardar.focus();
+                });
+            });
+            xhr.send(datos);
+        }
+
+        function iniciarCarga(archivo) {
+            subidaEnCurso = true;
+            inicioCarga = Date.now();
+            carga.hidden = false;
+            cargaTitulo.textContent = 'Subiendo tu documento';
+            cargaSpinner.hidden = false;
+            cargaCheck.hidden = true;
+            cargaArchivo.textContent = archivo.name + ' · ' + formatearTamano(archivo.size);
+            cargaMensaje.textContent = 'Estamos enviando el archivo. Mantén esta página abierta.';
+            cargaEstado.textContent = 'Subiendo archivo...';
+            cargaPorcentaje.textContent = '0%';
+            cargaProgreso.setAttribute('aria-valuenow', '0');
+            cargaProgreso.removeAttribute('aria-valuetext');
+            cargaProgreso.classList.remove('doc-carga-progreso-indeterminado');
+            cargaBarra.style.width = '0%';
+            cargaPanel.focus();
+            if (dashboard) dashboard.inert = true;
+            modal.inert = true;
+            window.addEventListener('beforeunload', protegerCargaActiva);
+        }
+
+        function esperarCargaMinima(callback) {
+            const restante = Math.max(0, duracionMinimaCarga - (Date.now() - inicioCarga));
+            window.setTimeout(callback, restante);
+        }
+
+        function mostrarCargaCompletada() {
+            cargaTitulo.textContent = '¡Documento recibido!';
+            cargaMensaje.textContent = 'Se registró correctamente y quedó pendiente de aprobación.';
+            cargaEstado.textContent = 'Registro completado';
+            cargaPorcentaje.textContent = 'Listo';
+            cargaProgreso.classList.remove('doc-carga-progreso-indeterminado');
+            cargaProgreso.classList.add('doc-carga-progreso-completado');
+            cargaProgreso.setAttribute('aria-valuenow', '100');
+            cargaProgreso.setAttribute('aria-valuetext', 'Registro completado');
+            cargaBarra.style.width = '100%';
+            cargaSpinner.hidden = true;
+            cargaCheck.hidden = false;
+        }
+
+        function actualizarProgreso(porcentaje) {
+            cargaBarra.style.width = porcentaje + '%';
+            cargaPorcentaje.textContent = porcentaje + '%';
+            cargaProgreso.setAttribute('aria-valuenow', String(porcentaje));
+            cargaEstado.textContent = 'Subiendo archivo...';
+            cargaProgreso.setAttribute('aria-valuetext', porcentaje + '% enviado');
+        }
+
+        function mostrarProcesamiento() {
+            cargaMensaje.textContent = 'El archivo llegó. Ahora lo estamos validando, optimizando y guardando.';
+            cargaEstado.textContent = 'Procesando documento en el servidor...';
+            cargaPorcentaje.textContent = 'En proceso';
+            cargaProgreso.classList.add('doc-carga-progreso-indeterminado');
+            cargaProgreso.removeAttribute('aria-valuenow');
+            cargaProgreso.setAttribute('aria-valuetext', 'Archivo recibido; procesamiento en curso');
+        }
+
+        function finalizarCarga() {
+            subidaEnCurso = false;
+            carga.hidden = true;
+            if (dashboard) dashboard.inert = false;
+            modal.inert = false;
+            window.removeEventListener('beforeunload', protegerCargaActiva);
+            cargaProgreso.classList.remove('doc-carga-progreso-completado');
+            if (btnGuardar) btnGuardar.disabled = false;
+            [btnCerrar, btnCancelar].forEach((btn) => {
+                if (btn) btn.disabled = false;
+            });
+        }
+
+        function protegerCargaActiva(event) {
+            if (!subidaEnCurso) return;
+            event.preventDefault();
+            event.returnValue = '';
+        }
+
+        function formatearTamano(bytes) {
+            if (bytes < 1024 * 1024) return Math.max(1, Math.round(bytes / 1024)) + ' KB';
+            return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
         }
 
         function cargarLista() {
-            fetch('/app/doc_listar.php', { credentials: 'same-origin' })
+            fetch('/app/doc_listar.php', { credentials: 'same-origin', cache: 'no-store' })
                 .then((r) => r.json().catch(() => ({ success: false, message: 'Respuesta inválida del servidor.' })))
                 .then((data) => {
                     if (!data.success) {

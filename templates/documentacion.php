@@ -204,6 +204,7 @@ $csrfToken = htmlspecialchars(csrf_get_token(), ENT_QUOTES, 'UTF-8');
             </div>
             <form id="doc-form" class="doc-form" enctype="multipart/form-data" novalidate>
                 <?php echo csrf_input(); ?>
+                <div id="doc-modal-alertas" class="doc-modal-alertas" role="alert" aria-live="assertive" aria-atomic="true" hidden></div>
                 <div class="doc-form-campo">
                     <label for="doc-tipo">Tipo de documento <span class="doc-obligatorio">*</span></label>
                     <select id="doc-tipo" name="id_tipo_documento" required>
@@ -234,6 +235,27 @@ $csrfToken = htmlspecialchars(csrf_get_token(), ENT_QUOTES, 'UTF-8');
                 </div>
             </form>
         </div>
+    </div>
+
+    <div class="doc-carga-overlay" id="doc-carga" role="dialog" aria-modal="true" aria-labelledby="doc-carga-titulo" aria-describedby="doc-carga-mensaje" hidden>
+        <section class="doc-carga-panel" tabindex="-1">
+            <span class="doc-carga-spinner" aria-hidden="true"></span>
+            <svg id="doc-carga-check" class="doc-carga-check" viewBox="0 0 48 48" aria-hidden="true" hidden>
+                <circle cx="24" cy="24" r="22"></circle>
+                <path d="m14 24 7 7 14-15"></path>
+            </svg>
+            <h2 id="doc-carga-titulo">Subiendo tu documento</h2>
+            <p id="doc-carga-mensaje" role="status" aria-live="polite" aria-atomic="true">Estamos enviando el archivo. Mantén esta página abierta.</p>
+            <p class="doc-carga-archivo" id="doc-carga-archivo"></p>
+            <div class="doc-carga-progreso" id="doc-carga-progreso" role="progressbar" aria-label="Progreso de subida" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                <span id="doc-carga-progreso-barra"></span>
+            </div>
+            <div class="doc-carga-detalle">
+                <span id="doc-carga-estado">Preparando archivo...</span>
+                <span id="doc-carga-porcentaje">0%</span>
+            </div>
+            <p class="doc-carga-aviso">No cierres esta ventana ni navegues fuera de la página.</p>
+        </section>
     </div>
 
     <script src="/assets/js/theme.js?v=<?php echo filemtime(__DIR__ . '/../assets/js/theme.js'); ?>"></script>

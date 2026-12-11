@@ -10,7 +10,7 @@ Documentación técnica de los módulos **Documentación (ID 31)** y **Gestor de
 |---|---|---|
 | Naturaleza | Módulo transversal: visible para **todos** los usuarios autenticados desde el sidebar, sin asignación RBAC previa | Módulo restringido por RBAC estándar (`auth_guard` + `t_operaciones`/`t_roles_operaciones`) |
 | Operaciones permitidas | **Solo VER e INSERTAR** (no existen edición ni eliminación) | VER / CREAR / ACTUALIZAR / ELIMINAR / RESTAURAR |
-| Función | Registro documental del empleado (contrato, certificados, etc.) | Control de versiones de los archivos físicos: archivo **Vigente** + **Históricos** |
+| Función | Registro documental del empleado (contrato, certificados, etc.) | Creación de registros iniciales para empleados autorizados y control de archivos **Vigentes** + **Históricos** |
 | Vistas | `templates/documentacion.php` | `templates/gestor_archivos.php` |
 | Backend | `app/doc_guardar.php`, `app/doc_listar.php` | `app/gestor_listar.php`, `app/gestor_pendientes.php`, `app/gestor_historial.php`, `app/gestor_subir.php`, `app/gestor_aprobar.php`, `app/gestor_rechazar.php`, `app/gestor_descargar.php` |
 | Frontend | `assets/js/documentacion.js`, `assets/css/documentacion.css` | `assets/js/gestor_archivos.js`, `assets/css/gestor_archivos.css` |
@@ -96,8 +96,10 @@ La subida siempre crea una versión `PENDIENTE`; la versión aprobada anterior c
 | Objeto | Firma | Descripción |
 |---|---|---|
 | [fun_insert_documentos_rrhh.sql](scripts/functions/documentos_rrhh/fun_insert_documentos_rrhh.sql) | `(wid_usuario, wid_tipo_documento, wid_contrato NULL, wtitulo) → VARCHAR(255)` | Inserta un registro `ACTIVO`. Valida: usuario sea empleado activo, tipo existente y contrato (si viene) pertenezca al mismo empleado. Devuelve mensaje de éxito o error amigable. |
+| [proc_registrar_documento_archivo.sql](scripts/functions/documentos_rrhh/proc_registrar_documento_archivo.sql) | 10 parámetros `IN` → `id_documento` + `resultado` | Crea el documento y su primera versión `PENDIENTE` en una transacción; valida que el empleado y el tipo estén activos. |
 | [proc_listar_documentos_usuario.sql](scripts/functions/documentos_rrhh/proc_listar_documentos_usuario.sql) | `IN wid_usuario VARCHAR(20)` | Documentos del empleado + nombre del tipo + datos de la versión vigente (LEFT JOIN). |
 | [proc_listar_tipos_documento.sql](scripts/functions/documentos_rrhh/proc_listar_tipos_documento.sql) | — | Catálogo de tipos activos. |
+| [proc_listar_empleados_gestor.sql](scripts/functions/documentos_rrhh/proc_listar_empleados_gestor.sql) | — | Empleados activos con su nombre e identificador, para el formulario restringido del Gestor de Archivos. |
 
 ### 3.2 `scripts/functions/contratos_empleados/` (adicional)
 
@@ -135,7 +137,7 @@ Todos incluyen `session_bootstrap` + `conexion` + `auth_guard`. Las mutaciones e
 
 | Endpoint | Método | Acceso | Validaciones / lógica | SP utilizado |
 |---|---|---|---|---|
-| [doc_guardar.php](app/doc_guardar.php) | POST | Autenticado (transversal) | CSRF; `intValue` (tipo, contrato), `boundedText` (título 3–150). Registra el documento **del usuario en sesión** (nadie puede crear documentos a nombre de otro). | `fun_insert_documentos_rrhh` |
+| [doc_guardar.php](app/doc_guardar.php) | POST | Autenticado (transversal); modo gestor requiere módulo 30 + permiso `crear` | CSRF, Turnstile, tipo/título/archivo validados. Sin `id_usuario_destino`, registra para el usuario en sesión; con ese campo, el Gestor puede registrar para un empleado activo seleccionado. | `proc_registrar_documento_archivo` |
 | [doc_listar.php](app/doc_listar.php) | GET | Autenticado (transversal) | Lista los documentos del usuario en sesión. | `proc_listar_documentos_usuario` |
 | [gestor_listar.php](app/gestor_listar.php) | GET | `has_module_access(30)` | Lista documentos + archivo vigente. | `proc_listar_documentos_gestor` |
 | [gestor_historial.php](app/gestor_historial.php) | GET | `has_module_access(30)` | `id_documento` validado con `intValue`. | `proc_listar_versiones_documento` |
@@ -154,6 +156,12 @@ POST /app/gestor_subir.php            (FormData: csrf_token, id_documento, archi
   → mueve el archivo a uploads/documentos/<id>/<token>.pdf
   → CALL proc_subir_version_documento(...)   ← transacción: inserta PENDIENTE sin tocar la vigente
   → responde { success: true, message: "Versión cargada y enviada a aprobación correctamente." }
+
+POST /app/doc_guardar.php             (Gestor: FormData incluye id_usuario_destino, id_tipo_documento, titulo y archivo)
+  → valida CSRF, Turnstile y permiso "crear" del módulo 30
+  → valida el archivo y lo guarda con la configuración de almacenamiento
+  → CALL proc_registrar_documento_archivo(...)  ← crea el documento para el empleado + versión PENDIENTE
+  → refresca la bandeja de pendientes y la lista del Gestor
 
 GET /app/gestor_historial.php?id_documento=5
   → { success: true, versions: [ { v2, es_actual: "1" }, { v1, es_actual: "0" }, … ] }
@@ -179,6 +187,8 @@ GET /app/gestor_historial.php?id_documento=5
 - Acciones por fila:
   - **Ver versiones** → abre el modal de historial (carga por AJAX).
   - **Subir versión** (solo con permiso `crear`) → modal con `<input type="file">` y observación opcional.
+- Con permiso `crear`, **Registrar documento para empleado** permite seleccionar un empleado activo, tipo, título y archivo; el registro inicial queda pendiente de aprobación.
+- Los errores de validación y operación se muestran dentro del modal activo, no detrás del overlay.
 - Modal de historial: una tarjeta por versión con badge **VIGENTE** / `vN`, nombre, tamaño, fecha, estado de aprobación, observación y enlace de descarga.
 
 ### 5.3 Assets
@@ -186,7 +196,7 @@ GET /app/gestor_historial.php?id_documento=5
 | Archivo | Responsabilidad |
 |---|---|
 | [assets/js/documentacion.js](assets/js/documentacion.js) | Abrir/cerrar modal, `POST` con `FormData` + CSRF a `doc_guardar.php`, refresco de la tabla vía `doc_listar.php`. El DOM se construye con `createElement`/`textContent` (sin inyección de HTML). |
-| [assets/js/gestor_archivos.js](assets/js/gestor_archivos.js) | Bandeja de pendientes, aprobación/rechazo, carga del historial, subida multipart y refresco de tablas. |
+| [assets/js/gestor_archivos.js](assets/js/gestor_archivos.js) | Bandeja de pendientes, aprobación/rechazo, carga del historial, creación de documentos dirigidos, subida multipart y refresco de tablas. |
 | [assets/css/documentacion.css](assets/css/documentacion.css) | Tabla, badges, botones, modal y alertas del módulo 31 (usa variables de tema de `firstpage.css`). |
 | [assets/css/gestor_archivos.css](assets/css/gestor_archivos.css) | Estilos de la tabla, badges VIGENTE/histórica, modales y tarjetas del historial (módulo 30). |
 

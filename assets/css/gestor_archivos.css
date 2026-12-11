@@ -19,6 +19,14 @@
     margin-bottom: 4px;
 }
 
+.gestor-header-acciones {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
 .gestor-alertas {
     margin-bottom: 16px;
 }
@@ -523,6 +531,14 @@ body.dark-theme .gestor-busqueda-campo {
     border-top: 1px solid var(--border-color);
 }
 
+.gestor-modal-alertas {
+    margin: 14px 20px 0;
+}
+
+.gestor-modal-alertas[hidden] {
+    display: none;
+}
+
 /* Historial de versiones */
 .gestor-versiones-list {
     display: flex;
@@ -609,6 +625,25 @@ body.dark-theme .gestor-busqueda-campo {
     color: var(--text-main);
     font-size: 0.88rem;
     font-family: inherit;
+}
+
+.gestor-form-campo input[type="text"],
+.gestor-form-campo select {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    background: var(--bg-card);
+    color: var(--text-main);
+    font-size: 0.92rem;
+    font-family: inherit;
+}
+
+.gestor-form-campo input[type="text"]:focus,
+.gestor-form-campo select:focus {
+    outline: none;
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 3px rgba(59, 168, 106, 0.15);
 }
 
 .gestor-form-campo textarea {

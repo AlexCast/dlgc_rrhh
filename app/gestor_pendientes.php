@@ -6,6 +6,7 @@ require_once __DIR__ . '/conexion.php';
 require_once __DIR__ . '/auth_guard.php';
 
 header('Content-Type: application/json; charset=utf-8');
+header('Cache-Control: no-store, private');
 
 function responderGestorPendientesJson(bool $success, string $message, int $httpCode = 200, array $extra = []): void
 {

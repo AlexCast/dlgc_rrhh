@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 /**
  * Endpoint del módulo Documentación (31): registra un documento del empleado en sesión.
+ * El Gestor de Archivos (30) también puede indicar un empleado destino con permiso CREAR.
  *
  * Reglas de negocio:
  *  - Módulo transversal: cualquier usuario autenticado puede usarlo.
@@ -38,14 +39,27 @@ if (!csrf_validate(false)) {
     responderDocGuardarJson(false, 'Token de seguridad inválido o ausente. Recarga la página e inténtalo de nuevo.', 403);
 }
 
+$registroGestor = array_key_exists('id_usuario_destino', $_POST);
+if ($registroGestor && (!has_module_access(30) || !has_module_permission(30, 'crear'))) {
+    responderDocGuardarJson(false, 'No tienes permiso para registrar documentos para otros empleados.', 403);
+}
+
 // Verificación anti-bot (Cloudflare Turnstile) antes de procesar el archivo.
-if (!TurnstileHelper::verify($_POST['cf-turnstile-response'] ?? null, 'doc_empleado')) {
+if (!TurnstileHelper::verify($_POST['cf-turnstile-response'] ?? null, $registroGestor ? 'gestor_archivo' : 'doc_empleado')) {
     responderDocGuardarJson(false, 'No pudimos verificar que no eres un robot. Resuelve la verificación de seguridad e inténtalo de nuevo.', 400);
 }
 
 $idUsuario = $_SESSION['id_usuario'] ?? null;
 if (!is_string($idUsuario) || trim($idUsuario) === '') {
     responderDocGuardarJson(false, 'Sesión inválida.', 401);
+}
+
+$idUsuarioDocumento = $idUsuario;
+if ($registroGestor) {
+    $idUsuarioDocumento = InputSanitizer::boundedText($_POST['id_usuario_destino'] ?? null, 20);
+    if ($idUsuarioDocumento === null) {
+        responderDocGuardarJson(false, 'El empleado seleccionado no es válido.', 400);
+    }
 }
 
 try {
@@ -200,7 +214,7 @@ try {
     // Transacción en la BD: crea el documento + su primera versión y devuelve el id.
     $sentencia = $conexion->prepare('CALL proc_registrar_documento_archivo(?, ?, ?, ?, ?, ?, ?, ?, ?, ?);');
     $sentencia->execute([
-        $idUsuario,
+        $idUsuarioDocumento,
         $idTipoDocumento,
         $idContrato,
         trim($titulo),

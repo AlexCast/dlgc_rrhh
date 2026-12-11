@@ -2,12 +2,12 @@
 declare(strict_types=1);
 
 /**
- * Módulo Gestor de Archivos (30): control de versiones de los archivos físicos
- * de los documentos de RRHH.
+ * Módulo Gestor de Archivos (30): creación documental para empleados y control
+ * de versiones de los archivos físicos de RRHH.
  *
  * Acceso restringido por RBAC: auth_guard + require_module_access(30).
- * Cada subida crea una versión nueva; la vigente se muestra en la tabla y las
- * anteriores quedan disponibles en el modal "Ver versiones" (histórico).
+ * La carga inicial puede crear el documento para un empleado; las posteriores
+ * crean versiones que quedan disponibles en el modal "Ver versiones".
  * Toda consulta a base de datos se hace con procedimientos almacenados.
  */
 
@@ -30,6 +30,20 @@ $sentenciaDocs = $conexion->prepare('CALL proc_listar_documentos_gestor()');
 $sentenciaDocs->execute();
 $documentos = $sentenciaDocs->fetchAll(PDO::FETCH_OBJ);
 $sentenciaDocs->closeCursor();
+
+$tiposDocumento = [];
+$sentenciaTipos = $conexion->prepare('CALL proc_listar_tipos_documento()');
+$sentenciaTipos->execute();
+$tiposDocumento = $sentenciaTipos->fetchAll(PDO::FETCH_OBJ);
+$sentenciaTipos->closeCursor();
+
+$empleadosActivos = [];
+if ($puedeCrear) {
+    $sentenciaEmpleados = $conexion->prepare('CALL proc_listar_empleados_gestor()');
+    $sentenciaEmpleados->execute();
+    $empleadosActivos = $sentenciaEmpleados->fetchAll(PDO::FETCH_OBJ);
+    $sentenciaEmpleados->closeCursor();
+}
 
 function formatearFechaGestor(?string $fecha): string
 {
@@ -134,10 +148,18 @@ $csrfToken = htmlspecialchars(csrf_get_token(), ENT_QUOTES, 'UTF-8');
                         <h2>Archivos de documentos RRHH</h2>
                         <p class="text-muted">Consulta el archivo vigente de cada documento y su historial de versiones.</p>
                     </div>
-                    <button type="button" id="gestor-btn-actualizar" class="gestor-btn gestor-btn-outline">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
-                        Actualizar
-                    </button>
+                    <div class="gestor-header-acciones">
+                        <?php if ($puedeCrear): ?>
+                            <button type="button" id="gestor-btn-crear" class="gestor-btn gestor-btn-primary">
+                                <i class="fa-solid fa-file-circle-plus" aria-hidden="true"></i>
+                                Registrar documento para empleado
+                            </button>
+                        <?php endif; ?>
+                        <button type="button" id="gestor-btn-actualizar" class="gestor-btn gestor-btn-outline">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
+                            Actualizar
+                        </button>
+                    </div>
                 </section>
 
                 <div id="gestor-alertas" class="gestor-alertas" hidden></div>
@@ -187,6 +209,7 @@ $csrfToken = htmlspecialchars(csrf_get_token(), ENT_QUOTES, 'UTF-8');
                                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
                                 </button>
                             </div>
+                            <div class="gestor-modal-alertas" role="alert" aria-live="assertive" aria-atomic="true" hidden></div>
                             <form id="gestor-form-rechazar" class="gestor-form" novalidate>
                                 <?php echo csrf_input(); ?>
                                 <input type="hidden" name="id_version" id="gestor-rechazar-id-version">
@@ -219,6 +242,7 @@ $csrfToken = htmlspecialchars(csrf_get_token(), ENT_QUOTES, 'UTF-8');
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
                 </button>
             </div>
+            <div class="gestor-modal-alertas" role="alert" aria-live="assertive" aria-atomic="true" hidden></div>
             <div class="gestor-modal-body">
                 <div id="gestor-versiones-list" class="gestor-versiones-list" aria-live="polite">
                     <p class="gestor-cargando">Cargando versiones...</p>
@@ -242,6 +266,7 @@ $csrfToken = htmlspecialchars(csrf_get_token(), ENT_QUOTES, 'UTF-8');
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
                 </button>
             </div>
+            <div class="gestor-modal-alertas" role="alert" aria-live="assertive" aria-atomic="true" hidden></div>
             <form id="gestor-form-subir" class="gestor-form" novalidate>
                 <?php echo csrf_input(); ?>
                 <input type="hidden" name="id_documento" id="gestor-subir-id-documento">
@@ -264,6 +289,65 @@ $csrfToken = htmlspecialchars(csrf_get_token(), ENT_QUOTES, 'UTF-8');
             </form>
         </div>
     </div>
+
+    <?php if ($puedeCrear): ?>
+    <!-- Modal: crear documento para un empleado -->
+    <div class="gestor-modal-overlay" id="gestor-modal-crear" hidden>
+        <div class="gestor-modal" role="dialog" aria-modal="true" aria-labelledby="gestor-crear-titulo">
+            <div class="gestor-modal-header">
+                <h3 id="gestor-crear-titulo">Registrar documento para empleado</h3>
+                <button type="button" class="icon-btn gestor-modal-cerrar" aria-label="Cerrar modal">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="18" x2="18" y2="6"></line></svg>
+                </button>
+            </div>
+            <div class="gestor-modal-alertas" role="alert" aria-live="assertive" aria-atomic="true" hidden></div>
+            <form id="gestor-form-crear" class="gestor-form" enctype="multipart/form-data" novalidate>
+                <?php echo csrf_input(); ?>
+                <div class="gestor-form-campo">
+                    <label for="gestor-crear-empleado">Empleado <span class="gestor-obligatorio">*</span></label>
+                    <select id="gestor-crear-empleado" name="id_usuario_destino" required>
+                        <option value="">Selecciona un empleado...</option>
+                        <?php foreach ($empleadosActivos as $empleado): ?>
+                            <option value="<?php echo htmlspecialchars((string) $empleado->id_usuario, ENT_QUOTES, 'UTF-8'); ?>">
+                                <?php echo htmlspecialchars((string) $empleado->nombre_empleado . ' (' . $empleado->id_usuario . ')', ENT_QUOTES, 'UTF-8'); ?>
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+                    <?php if (count($empleadosActivos) === 0): ?>
+                        <span class="gestor-ayuda">No hay empleados activos disponibles para seleccionar.</span>
+                    <?php endif; ?>
+                </div>
+                <div class="gestor-form-campo">
+                    <label for="gestor-crear-tipo">Tipo de documento <span class="gestor-obligatorio">*</span></label>
+                    <select id="gestor-crear-tipo" name="id_tipo_documento" required>
+                        <option value="">Selecciona un tipo...</option>
+                        <?php foreach ($tiposDocumento as $tipo): ?>
+                            <option value="<?php echo (int) $tipo->id_tipo_documento; ?>">
+                                <?php echo htmlspecialchars((string) $tipo->nombre, ENT_QUOTES, 'UTF-8'); ?>
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+                <div class="gestor-form-campo">
+                    <label for="gestor-crear-titulo-documento">Título <span class="gestor-obligatorio">*</span></label>
+                    <input type="text" id="gestor-crear-titulo-documento" name="titulo" maxlength="150" minlength="3" placeholder="Ej: Certificado laboral" required>
+                    <span class="gestor-ayuda">Entre 3 y 150 caracteres.</span>
+                </div>
+                <div class="gestor-form-campo">
+                    <label for="gestor-crear-archivo">Archivo (PDF, JPG, PNG o WebP — máx. 10 MB) <span class="gestor-obligatorio">*</span></label>
+                    <input type="file" id="gestor-crear-archivo" name="archivo" accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp" required>
+                </div>
+                <?php if ($turnstileSiteKey !== ''): ?>
+                <div class="cf-turnstile" style="margin-bottom: 0.75rem;" data-sitekey="<?php echo htmlspecialchars($turnstileSiteKey, ENT_QUOTES, 'UTF-8'); ?>" data-action="gestor_archivo"></div>
+                <?php endif; ?>
+                <div class="gestor-form-acciones">
+                    <button type="submit" id="gestor-crear-guardar" class="gestor-btn gestor-btn-primary">Crear documento</button>
+                    <button type="button" class="gestor-btn gestor-btn-outline gestor-modal-cerrar">Cancelar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    <?php endif; ?>
 
     <script src="/assets/js/theme.js?v=<?php echo filemtime(__DIR__ . '/../assets/js/theme.js'); ?>"></script>
     <script src="/assets/js/gestor_archivos.js?v=<?php echo filemtime(__DIR__ . '/../assets/js/gestor_archivos.js'); ?>" defer></script>

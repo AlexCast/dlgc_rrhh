@@ -243,7 +243,7 @@ Convención de IDs de operación: `id_modulo * 10 + [1=VER, 2=CREAR, 3=ACTUALIZA
 | 27 | Aprobación RRHH de Permisos | bandeja en `solicitud_permiso.php` | Aprobación de un solo nivel (RRHH) |
 | 28 | Días Festivos | `src/dias_festivos/` | Festivos de EMPRESA (los NACIONAL son de solo lectura) |
 | 29 | Gestión de Vacaciones | `templates/vacaciones.php` | |
-| 30 | Gestor de Archivos | `templates/gestor_archivos.php` | Versiones de archivos físicos de documentos |
+| 30 | Gestor de Archivos | `templates/gestor_archivos.php` | Versiones de archivos y registro inicial de documentos para empleados |
 | 31 | Documentación | `templates/documentacion.php` | Transversal: solo VER/CREAR, sin editar/eliminar |
 
 > La aprobación de permisos/vacaciones es de un solo nivel (RRHH, módulo 27). El jefe directo es un dato informativo y no participa en la aprobación.

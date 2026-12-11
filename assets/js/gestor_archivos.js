@@ -1,5 +1,5 @@
-// Módulo Gestor de Archivos (30): tabla de archivos vigentes + historial de versiones
-// + subida de nuevas versiones (FormData). Sin recargar la página.
+// Módulo Gestor de Archivos (30): creación de documentos para empleados,
+// tabla de archivos vigentes e historial de versiones sin recargar la página.
 (function () {
     document.addEventListener('DOMContentLoaded', () => {
         const body = document.body;
@@ -18,11 +18,13 @@
         const modalVersiones = document.getElementById('gestor-modal-versiones');
         const modalSubir = document.getElementById('gestor-modal-subir');
         const modalRechazar = document.getElementById('gestor-modal-rechazar');
+        const modalCrear = document.getElementById('gestor-modal-crear');
         const listaVersiones = document.getElementById('gestor-versiones-list');
         const tituloVersiones = document.getElementById('gestor-versiones-titulo');
 
         const formSubir = document.getElementById('gestor-form-subir');
         const formRechazar = document.getElementById('gestor-form-rechazar');
+        const formCrear = document.getElementById('gestor-form-crear');
         const inputIdDocumento = document.getElementById('gestor-subir-id-documento');
         const inputArchivo = document.getElementById('gestor-subir-archivo');
 
@@ -76,6 +78,8 @@
 
         const btnActualizar = document.getElementById('gestor-btn-actualizar');
         if (btnActualizar) btnActualizar.addEventListener('click', cargarLista);
+        const btnCrear = document.getElementById('gestor-btn-crear');
+        if (btnCrear && puedeCrear) btnCrear.addEventListener('click', abrirFormularioCrear);
         if (buscador) {
             buscador.addEventListener('input', () => renderizarLista(documentosActuales));
         }
@@ -84,7 +88,7 @@
             btn.addEventListener('click', cerrarModales);
         });
 
-        [modalVersiones, modalSubir, modalRechazar].forEach((m) => {
+        [modalVersiones, modalSubir, modalRechazar, modalCrear].forEach((m) => {
             if (!m) return;
             m.addEventListener('click', (event) => {
                 if (event.target === m) cerrarModales();
@@ -109,6 +113,13 @@
             });
         }
 
+        if (formCrear && puedeCrear) {
+            formCrear.addEventListener('submit', (event) => {
+                event.preventDefault();
+                crearDocumento();
+            });
+        }
+
         if (formRechazar) {
             formRechazar.addEventListener('submit', (event) => {
                 event.preventDefault();
@@ -122,23 +133,53 @@
             if (modalVersiones) modalVersiones.hidden = true;
             if (modalSubir) modalSubir.hidden = true;
             if (modalRechazar) modalRechazar.hidden = true;
+            if (modalCrear) modalCrear.hidden = true;
+            document.querySelectorAll('.gestor-modal-alertas').forEach((contenedor) => {
+                contenedor.textContent = '';
+                contenedor.hidden = true;
+            });
         }
 
         function mostrarAlerta(mensaje, ok) {
-            if (!alertas) return;
-            alertas.hidden = false;
+            const modalesAbiertos = Array.from(document.querySelectorAll('.gestor-modal-overlay'))
+                .filter((modal) => !modal.hidden);
+            const modalActivo = modalesAbiertos[modalesAbiertos.length - 1];
+            const alertaModal = modalActivo ? modalActivo.querySelector('.gestor-modal-alertas') : null;
+            const contenedor = alertaModal || alertas;
+            if (!contenedor) return;
+            contenedor.hidden = false;
+            contenedor.textContent = '';
             const div = document.createElement('div');
             div.className = 'gestor-alerta ' + (ok ? 'gestor-alerta-ok' : 'gestor-alerta-error');
             div.textContent = mensaje;
-            alertas.appendChild(div);
+            contenedor.appendChild(div);
+            if (alertaModal) return;
             window.setTimeout(() => {
                 div.remove();
-                if (alertas.children.length === 0) alertas.hidden = true;
+                if (contenedor.children.length === 0) contenedor.hidden = true;
             }, 6000);
+        }
+
+        function limpiarAlertaModal(modal) {
+            const contenedor = modal ? modal.querySelector('.gestor-modal-alertas') : null;
+            if (!contenedor) return;
+            contenedor.textContent = '';
+            contenedor.hidden = true;
+        }
+
+        function mostrarValidacionFormulario(form) {
+            const campoInvalido = Array.from(form.elements).find((campo) =>
+                typeof campo.checkValidity === 'function' && !campo.checkValidity()
+            );
+            if (!campoInvalido) return false;
+            mostrarAlerta(campoInvalido.validationMessage || 'Revisa los campos obligatorios.', false);
+            campoInvalido.focus();
+            return true;
         }
 
         function abrirHistorial(idDocumento, titulo) {
             documentoActual = { id: idDocumento, titulo: titulo };
+            limpiarAlertaModal(modalVersiones);
             if (tituloVersiones) tituloVersiones.textContent = 'Historial de versiones — ' + titulo;
             if (modalVersiones) modalVersiones.hidden = false;
             cargarHistorial(idDocumento);
@@ -224,6 +265,7 @@
             if (!modalSubir) return;
             documentoActual = { id: idDocumento, titulo: titulo };
             if (formSubir) formSubir.reset();
+            limpiarAlertaModal(modalSubir);
             if (inputIdDocumento) inputIdDocumento.value = idDocumento;
             const tituloSubir = document.getElementById('gestor-subir-titulo');
             if (tituloSubir) tituloSubir.textContent = 'Subir nueva versión — ' + titulo;
@@ -236,6 +278,7 @@
             const input = document.getElementById('gestor-rechazar-id-version');
             const motivo = document.getElementById('gestor-rechazar-motivo');
             if (formRechazar) formRechazar.reset();
+            limpiarAlertaModal(modalRechazar);
             if (input) input.value = idVersion;
             modalRechazar.hidden = false;
             if (motivo) motivo.focus();
@@ -246,6 +289,8 @@
             if (endpoint.indexOf('aprobar') !== -1 && !window.confirm('¿Aprobar esta versión como documento oficial?')) return;
             if (endpoint.indexOf('rechazar') !== -1 && (!campos.motivo || campos.motivo.trim().length < 3)) {
                 mostrarAlerta('Indica un motivo de al menos 3 caracteres.', false);
+                const motivo = document.getElementById('gestor-rechazar-motivo');
+                if (motivo) motivo.focus();
                 return;
             }
 
@@ -271,9 +316,16 @@
 
         function subirArchivo() {
             if (!formSubir || !inputArchivo) return;
+            limpiarAlertaModal(modalSubir);
+            if (mostrarValidacionFormulario(formSubir)) return;
             const archivo = inputArchivo.files && inputArchivo.files[0];
             if (!archivo) {
                 mostrarAlerta('Selecciona un archivo para subir.', false);
+                return;
+            }
+            if (archivo.size > 10 * 1024 * 1024) {
+                mostrarAlerta('El archivo supera el tamaño máximo permitido (10 MB).', false);
+                inputArchivo.focus();
                 return;
             }
 
@@ -306,8 +358,71 @@
                 });
         }
 
+        function abrirFormularioCrear() {
+            if (!modalCrear || !formCrear || !puedeCrear) return;
+            formCrear.reset();
+            limpiarAlertaModal(modalCrear);
+            modalCrear.hidden = false;
+            const empleado = document.getElementById('gestor-crear-empleado');
+            if (empleado) empleado.focus();
+        }
+
+        function crearDocumento() {
+            if (!formCrear || !puedeCrear) return;
+            limpiarAlertaModal(modalCrear);
+            if (mostrarValidacionFormulario(formCrear)) return;
+
+            const inputArchivoCrear = document.getElementById('gestor-crear-archivo');
+            const archivo = inputArchivoCrear && inputArchivoCrear.files ? inputArchivoCrear.files[0] : null;
+            if (!archivo) {
+                mostrarAlerta('Selecciona un archivo para el documento.', false);
+                if (inputArchivoCrear) inputArchivoCrear.focus();
+                return;
+            }
+            if (archivo.size > 10 * 1024 * 1024) {
+                mostrarAlerta('El archivo supera el tamaño máximo permitido (10 MB).', false);
+                inputArchivoCrear.focus();
+                return;
+            }
+
+            const botonGuardar = document.getElementById('gestor-crear-guardar');
+            const textoOriginal = botonGuardar ? botonGuardar.textContent : '';
+            const datos = new FormData(formCrear);
+            if (csrf) datos.set('csrf_token', csrf);
+            if (botonGuardar) {
+                botonGuardar.disabled = true;
+                botonGuardar.textContent = 'Registrando documento...';
+                botonGuardar.setAttribute('aria-busy', 'true');
+            }
+
+            fetch('/app/doc_guardar.php', { method: 'POST', body: datos, credentials: 'same-origin' })
+                .then((r) => r.json().catch(() => ({ success: false, message: 'Respuesta inválida del servidor.' })))
+                .then((data) => {
+                    if (!data.success) {
+                        mostrarAlerta(data.message || 'No se pudo crear el documento.', false);
+                        if (typeof window.turnstile !== 'undefined' && typeof window.turnstile.reset === 'function') {
+                            window.turnstile.reset();
+                        }
+                        return;
+                    }
+                    cerrarModales();
+                    mostrarAlerta(data.message || 'Documento registrado y enviado a aprobación.', true);
+                    if (btnCrear) btnCrear.focus();
+                    cargarLista();
+                    cargarPendientes();
+                })
+                .catch(() => mostrarAlerta('No se pudo conectar con el servidor.', false))
+                .finally(() => {
+                    if (botonGuardar) {
+                        botonGuardar.disabled = false;
+                        botonGuardar.textContent = textoOriginal;
+                        botonGuardar.removeAttribute('aria-busy');
+                    }
+                });
+        }
+
         function cargarLista() {
-            fetch('/app/gestor_listar.php', { credentials: 'same-origin' })
+            fetch('/app/gestor_listar.php', { credentials: 'same-origin', cache: 'no-store' })
                 .then((r) => r.json().catch(() => ({ success: false, message: 'Respuesta inválida del servidor.' })))
                 .then((data) => {
                     if (!data.success) {
@@ -321,7 +436,7 @@
 
         function cargarPendientes() {
             if (!pendientesTbody) return;
-            fetch('/app/gestor_pendientes.php', { credentials: 'same-origin' })
+            fetch('/app/gestor_pendientes.php', { credentials: 'same-origin', cache: 'no-store' })
                 .then((r) => r.json().catch(() => ({ success: false, message: 'Respuesta inválida del servidor.' })))
                 .then((data) => {
                     if (!data.success) {
