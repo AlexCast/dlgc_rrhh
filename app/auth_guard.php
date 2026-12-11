@@ -116,6 +116,30 @@ const MODULE_ACTION_TO_PERMISSION_KEY = [
 ];
 
 /**
+ * Módulos restringidos exclusivamente al rol administrador (id_rol = 1).
+ * Permiten alterar la estructura del propio software (roles, operaciones y su
+ * relación), por lo que se bloquea el acceso directo por URL a cualquier otro rol
+ * aunque tenga asignado el módulo vía RBAC. El sidebar tampoco los expone.
+ */
+const ADMIN_ONLY_MODULE_IDS = [6, 17, 19];
+
+/**
+ * Indica si el usuario autenticado es administrador (id_rol = 1).
+ */
+function is_admin_user(): bool
+{
+    return ($_SESSION['id_rol'] ?? null) === 1;
+}
+
+/**
+ * Indica si un módulo solo puede ser usado por el administrador.
+ */
+function is_admin_only_module($module_id): bool
+{
+    return is_scalar($module_id) && in_array((int) $module_id, ADMIN_ONLY_MODULE_IDS, true);
+}
+
+/**
  * Devuelve el arreglo de permisos por módulo de la sesión activa, o null si no existe.
  */
 function get_session_module_permissions(): ?array
@@ -131,6 +155,12 @@ function get_session_module_permissions(): ?array
 function has_module_access($module_id): bool
 {
     if (!is_scalar($module_id)) {
+        return false;
+    }
+
+    // Los módulos sensibles (roles, operaciones y su relación) solo son accesibles
+    // para el administrador, aunque exista una asignación RBAC al módulo.
+    if (is_admin_only_module($module_id) && !is_admin_user()) {
         return false;
     }
 
