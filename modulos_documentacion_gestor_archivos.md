@@ -116,7 +116,7 @@ La subida siempre crea una versión `PENDIENTE`; la versión aprobada anterior c
 | [proc_rechazar_version_documento.sql](scripts/functions/documentos_versiones/proc_rechazar_version_documento.sql) | `(id_version, id_aprobador, motivo)` | Cambia una versión pendiente a `RECHAZADO`, exige motivo y conserva el resolutor. |
 | [proc_marcar_version_eliminada.sql](scripts/functions/documentos_versiones/proc_marcar_version_eliminada.sql) | `(id_version, actor)` | Soft delete posterior a la eliminación física confirmada del objeto rechazado. |
 | [proc_listar_versiones_documento.sql](scripts/functions/documentos_versiones/proc_listar_versiones_documento.sql) | `IN wid_documento INT` | Historial completo (todas las versiones no borradas), vigente primero. |
-| [proc_listar_documentos_gestor.sql](scripts/functions/documentos_versiones/proc_listar_documentos_gestor.sql) | — | Todos los documentos con empleado (nombres), tipo, versión vigente y `total_versiones`. |
+| [proc_listar_documentos_gestor.sql](scripts/functions/documentos_versiones/proc_listar_documentos_gestor.sql) | — | Documentos con versión vigente aprobada, empleado (nombres), tipo y `total_versiones`; excluye registros sin archivo vigente. |
 | [proc_obtener_version_archivo.sql](scripts/functions/documentos_versiones/proc_obtener_version_archivo.sql) | `IN wid_version INT` | Fila única de la versión (usada por la descarga). |
 
 ### 3.4 Aplicación de los SPs
@@ -172,6 +172,8 @@ GET /app/gestor_historial.php?id_documento=5
 - Al registrar un documento inicial o una nueva versión pendiente, se notifica a los usuarios activos con correo verificado y permiso `actualizar` del módulo 30 (por rol o asignación directa).
 - Al aprobar o rechazar una versión, se envía la resolución al correo verificado del empleado propietario; el rechazo incluye el motivo.
 - Se utiliza el servicio multi-proveedor de `app/helpers/Mailer.php`. Un fallo de correo queda registrado en el log y no revierte ni convierte en error la operación del documento.
+
+La lista principal del Gestor muestra únicamente documentos que tienen una versión vigente aprobada. Los registros sin versión vigente (por ejemplo, una carga inicial rechazada) se mantienen para auditoría, pero no ocupan una categoría ni incrementan su contador.
 
 ---
 

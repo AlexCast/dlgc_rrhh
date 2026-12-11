@@ -36,9 +36,10 @@ BEGIN
         ON t.id_tipo_documento = d.id_tipo_documento
     LEFT JOIN t_usuarios u
         ON u.id_usuario = d.id_usuario
-    LEFT JOIN t_documentos_versiones v
+    INNER JOIN t_documentos_versiones v
         ON v.id_documento = d.id_documento
        AND v.es_actual = 1
+       AND v.estado_aprobacion = 'APROBADO'
        AND v.fec_delete IS NULL
     WHERE d.fec_delete IS NULL
     ORDER BY d.fec_insert DESC, d.id_documento DESC;
