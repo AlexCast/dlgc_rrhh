@@ -255,6 +255,30 @@ class InputSanitizer
     }
 
     /**
+     * Valida texto libre acotado y UTF-8 válido, permitiendo puntuación y saltos
+     * de línea, pero rechazando etiquetas HTML y caracteres de control.
+     */
+    public static function boundedPlainText(mixed $value, int $maxLength): ?string
+    {
+        if (!is_string($value) || !mb_check_encoding($value, 'UTF-8')) {
+            return null;
+        }
+
+        $value = trim($value);
+
+        if (mb_strlen($value, 'UTF-8') > $maxLength) {
+            return null;
+        }
+
+        $sinEspaciosDeControlPermitidos = str_replace(["\t", "\n", "\r"], '', $value);
+        if (preg_match('/[<>]|\\p{Cc}/u', $sinEspaciosDeControlPermitidos) !== 0) {
+            return null;
+        }
+
+        return $value;
+    }
+
+    /**
      * Valida un nombre propio: solo letras (incluye tildes/ñ), espacios,
      * apóstrofes, guiones y puntos. Devuelve null si no cumple.
      */

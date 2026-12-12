@@ -67,6 +67,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const inputEvidencias = document.getElementById('evidencias');
     const evidenciasLista = document.getElementById('evidencias-lista');
     const checkFirma = document.getElementById('firma_electronica');
+    const textoInvalido = /[<>]|[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F]/;
+    const mensajeCaracteres = 'No se permiten los caracteres <, > ni caracteres de control.';
 
     const csrfToken = form.dataset.csrfToken || '';
     const guardarUrl = '/app/sst_guardar_queja.php';
@@ -84,6 +86,15 @@ document.addEventListener('DOMContentLoaded', () => {
     const MAX_ARCHIVOS = 5;
 
     let editando = false;
+
+    function validarCaracteresTexto(campo) {
+        campo.setCustomValidity(textoInvalido.test(campo.value) ? mensajeCaracteres : '');
+    }
+
+    form.querySelectorAll('input[type="text"], textarea').forEach(campo => {
+        campo.addEventListener('input', () => validarCaracteresTexto(campo));
+        validarCaracteresTexto(campo);
+    });
 
     function mostrarFeedback(mensaje, tipo) {
         feedback.textContent = mensaje;
@@ -170,6 +181,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     form.addEventListener('submit', async (event) => {
         event.preventDefault();
+        if (!form.reportValidity()) {
+            return;
+        }
         if (btnEnviar.disabled) {
             return;
         }
@@ -308,6 +322,15 @@ document.addEventListener('DOMContentLoaded', () => {
             const textarea = formAmpliacion.querySelector('textarea[name="ampliacion_respuesta"]');
             const boton = formAmpliacion.querySelector('button[type="submit"]');
             const valor = textarea ? textarea.value.trim() : '';
+
+            if (textarea && textoInvalido.test(textarea.value)) {
+                textarea.setCustomValidity(mensajeCaracteres);
+            } else if (textarea) {
+                textarea.setCustomValidity('');
+            }
+            if (!formAmpliacion.reportValidity()) {
+                return;
+            }
 
             if (!valor) {
                 alert('Escribe tu respuesta a la ampliación.');

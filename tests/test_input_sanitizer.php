@@ -91,6 +91,13 @@ assertEq('whitelist: valor permitido', 'FIJO', InputSanitizer::whitelist('FIJO',
 assertTrue('whitelist: rechaza valor externo', InputSanitizer::whitelist('OTRO', ['FIJO', 'INDEFINIDO']) === null, $fallos, $total);
 assertEq('boundedText: dentro del maximo', 'hola', InputSanitizer::boundedText('hola', 10), $fallos, $total);
 assertTrue('boundedText: rechaza exceder maximo', InputSanitizer::boundedText(str_repeat('a', 11), 10) === null, $fallos, $total);
+assertEq('boundedPlainText: conserva tildes y puntuación', "Queja: acción, reunión y respuesta del área.", InputSanitizer::boundedPlainText(" Queja: acción, reunión y respuesta del área. ", 100), $fallos, $total);
+assertEq('boundedPlainText: conserva comillas de texto', "No es 'SQL' ni \"texto\".", InputSanitizer::boundedPlainText("No es 'SQL' ni \"texto\".", 100), $fallos, $total);
+assertEq('boundedPlainText: permite saltos de línea', "Línea 1\nLínea 2", InputSanitizer::boundedPlainText("Línea 1\nLínea 2", 100), $fallos, $total);
+assertTrue('boundedPlainText: rechaza etiquetas', InputSanitizer::boundedPlainText('<script>alert(1)</script>', 100) === null, $fallos, $total);
+assertTrue('boundedPlainText: rechaza caracteres de control', InputSanitizer::boundedPlainText("texto\x01", 100) === null, $fallos, $total);
+assertTrue('boundedPlainText: rechaza array', InputSanitizer::boundedPlainText(['texto'], 100) === null, $fallos, $total);
+assertTrue('boundedPlainText: rechaza exceder maximo', InputSanitizer::boundedPlainText(str_repeat('a', 11), 10) === null, $fallos, $total);
 assertEq('letters: nombres con tildes', 'MARÍA JOSÉ', InputSanitizer::letters('maría josé', 30), $fallos, $total);
 assertTrue('letters: rechaza digitos', InputSanitizer::letters('juan123', 30) === null, $fallos, $total);
 assertEq('document: CC valido', '1000123456', InputSanitizer::document('CC', '1000123456'), $fallos, $total);

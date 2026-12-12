@@ -12,6 +12,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/session_bootstrap.php';
 require_once __DIR__ . '/conexion.php';
 require_once __DIR__ . '/auth_guard.php';
+require_once __DIR__ . '/helpers/InputSanitizer.php';
 require_once __DIR__ . '/helpers/Mailer.php';
 require_once __DIR__ . '/helpers/FileStorage/EvidenceValidator.php';
 require_once __DIR__ . '/helpers/FileStorage/StorageFactory.php';
@@ -51,7 +52,28 @@ if (!in_array($tipoPeticion, $tiposPermitidos, true)) {
     responderJson(false, 'El tipo de petición no es válido.', 400);
 }
 
-$asunto = trim((string) ($_POST['asunto'] ?? ''));
+$limitesTexto = [
+    'asunto' => 150,
+    'descripcion' => 4000,
+    'hechos_sujeto' => 2000,
+    'hechos_tiempo' => 2000,
+    'hechos_modo' => 2000,
+    'hechos_lugar' => 2000,
+    'hechos_detalles' => 2000,
+    'pruebas_descripcion' => 3000,
+    'sugerencia_prevencion' => 3000,
+    'sugerencia_correccion' => 3000,
+];
+$camposTexto = [];
+foreach ($limitesTexto as $campo => $maximo) {
+    $valor = InputSanitizer::boundedPlainText($_POST[$campo] ?? '', $maximo);
+    if ($valor === null) {
+        responderJson(false, 'Uno o más campos de texto contienen caracteres no permitidos o superan su longitud máxima.', 400);
+    }
+    $camposTexto[$campo] = $valor;
+}
+
+$asunto = $camposTexto['asunto'];
 if ($asunto === '' || mb_strlen($asunto) < 5) {
     responderJson(false, 'El asunto debe tener al menos 5 caracteres.', 400);
 }
@@ -61,16 +83,16 @@ if (in_array($tipoPeticion, ['QUEJA', 'SUGERENCIA'], true) && !$firmaElectronica
     responderJson(false, 'Debes confirmar la firma/autoría del formato antes de enviarlo.', 400);
 }
 
-$descripcion           = trim((string) ($_POST['descripcion'] ?? ''));
-$hechosSujeto          = trim((string) ($_POST['hechos_sujeto'] ?? ''));
-$hechosTiempo          = trim((string) ($_POST['hechos_tiempo'] ?? ''));
-$hechosModo            = trim((string) ($_POST['hechos_modo'] ?? ''));
-$hechosLugar           = trim((string) ($_POST['hechos_lugar'] ?? ''));
-$hechosDetalles        = trim((string) ($_POST['hechos_detalles'] ?? ''));
+$descripcion           = $camposTexto['descripcion'];
+$hechosSujeto          = $camposTexto['hechos_sujeto'];
+$hechosTiempo          = $camposTexto['hechos_tiempo'];
+$hechosModo            = $camposTexto['hechos_modo'];
+$hechosLugar           = $camposTexto['hechos_lugar'];
+$hechosDetalles        = $camposTexto['hechos_detalles'];
 $hasEvidence           = ((((string) ($_POST['has_evidence'] ?? '')) === '1') || filter_var($_POST['has_evidence'] ?? null, FILTER_VALIDATE_BOOL));
-$pruebasDescripcion    = trim((string) ($_POST['pruebas_descripcion'] ?? ''));
-$sugerenciaPrevencion  = trim((string) ($_POST['sugerencia_prevencion'] ?? ''));
-$sugerenciaCorreccion  = trim((string) ($_POST['sugerencia_correccion'] ?? ''));
+$pruebasDescripcion    = $camposTexto['pruebas_descripcion'];
+$sugerenciaPrevencion  = $camposTexto['sugerencia_prevencion'];
+$sugerenciaCorreccion  = $camposTexto['sugerencia_correccion'];
 
 if ($tipoPeticion === 'QUEJA') {
     if ($hechosSujeto === '' || $hechosTiempo === '' || $hechosModo === '' || $hechosLugar === '') {

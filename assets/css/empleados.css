@@ -491,4 +491,5 @@ body.dark-theme .calendar-day.off {
 .dot.available { background: var(--status-approved-text); }
 .dot.occupied { background: var(--status-pending-text); }
 .dot.festivo { background: #ef4444; }
+.dot.festivo-empresa { background: #3b82f6; }
 .dot.off { background: #9ca3af; }

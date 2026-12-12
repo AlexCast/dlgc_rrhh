@@ -9,6 +9,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/session_bootstrap.php';
 require_once __DIR__ . '/conexion.php';
 require_once __DIR__ . '/auth_guard.php';
+require_once __DIR__ . '/helpers/InputSanitizer.php';
 require_once __DIR__ . '/helpers/Mailer.php';
 
 header('Content-Type: application/json; charset=utf-8');
@@ -42,7 +43,10 @@ if (!$idQueja || $idQueja <= 0) {
     responderJson(false, 'El ID de la queja no es válido.', 400);
 }
 
-$ampliacionRespuesta = trim((string) ($_POST['ampliacion_respuesta'] ?? ''));
+$ampliacionRespuesta = InputSanitizer::boundedPlainText($_POST['ampliacion_respuesta'] ?? '', 4000);
+if ($ampliacionRespuesta === null) {
+    responderJson(false, 'La respuesta contiene caracteres no permitidos o supera los 4000 caracteres.', 400);
+}
 if ($ampliacionRespuesta === '') {
     responderJson(false, 'La respuesta a la ampliación es obligatoria.', 400);
 }
